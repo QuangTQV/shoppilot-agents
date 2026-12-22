@@ -28,10 +28,12 @@ make simulate SCENARIO=flash_sale   # or normal_day | chaos | oversell_race | to
 
 | URL | |
 |---|---|
-| <http://localhost:3000> | Dashboard |
-| <http://localhost:8000/docs> | API (OpenAPI) |
-| <http://localhost:3001> | Grafana (admin / `GRAFANA_ADMIN_PASSWORD`) — folder *ShopPilot* |
-| <http://localhost:9090> | Prometheus |
+| <http://localhost:13000> | Dashboard |
+| <http://localhost:18000/docs> | API (OpenAPI) |
+| <http://localhost:13001> | Grafana (admin / `GRAFANA_ADMIN_PASSWORD`) — folder *ShopPilot* |
+| <http://localhost:19090> | Prometheus |
+
+Host ports are set in `.env` (`SHOPPILOT_*_PORT`) and bound to 127.0.0.1 only.
 
 Demo accounts (synthetic, created by `make seed`; password `shoppilot-demo`):
 `owner@shopa.example.com`, `operator@shopa.example.com`, `cs_agent@shopa.example.com`, `viewer@shopa.example.com`

@@ -15,7 +15,7 @@ env: .env
 
 up: .env
 	$(COMPOSE) up -d --build
-	@echo "web http://localhost:3000  api http://localhost:8000  grafana http://localhost:3001  prometheus http://localhost:9090"
+	@echo "web http://localhost:$${SHOPPILOT_WEB_PORT:-13000}  api http://localhost:$${SHOPPILOT_API_PORT:-18000}/docs  grafana http://localhost:$${SHOPPILOT_GRAFANA_PORT:-13001}  prometheus http://localhost:$${SHOPPILOT_PROMETHEUS_PORT:-19090}"
 
 down:
 	$(COMPOSE) down
@@ -69,4 +69,4 @@ eval-openrouter:
 	SHOPPILOT_LLM_PROFILE=openrouter $(PY) eval/run_eval.py --allow-cloud-for-synthetic --report report-qwen.md
 
 load:
-	.venv/bin/locust -f eval/load/locustfile.py --headless -u 20 -r 5 -t 60s --host http://localhost:8000
+	.venv/bin/locust -f eval/load/locustfile.py --headless -u 20 -r 5 -t 60s --host http://localhost:$${SHOPPILOT_API_PORT:-18000}

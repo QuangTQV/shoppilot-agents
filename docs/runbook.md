@@ -1,6 +1,6 @@
 # Runbook
 
-Grafana: <http://localhost:3001> (folder **ShopPilot**). Prometheus alerts: `deploy/prometheus-rules.yml`.
+Grafana: <http://localhost:13001> (folder **ShopPilot**). Prometheus alerts: `deploy/prometheus-rules.yml`.
 Logs: Grafana → Explore → Loki, `{service="worker"} | json`. Logs never contain message bodies, tokens or PII;
 correlate with `request_id` and `shop_id`.
 
