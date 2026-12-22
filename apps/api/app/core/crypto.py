@@ -8,7 +8,7 @@ import json
 import secrets
 from typing import Any
 
-from cryptography.fernet import Fernet, InvalidToken
+from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 
 from app.core.config import get_settings
 
@@ -54,8 +54,14 @@ def sha256_hex(data: str) -> str:
 
 
 class Encryptor:
-    def __init__(self, key: str | None = None) -> None:
-        self._fernet = Fernet((key or get_settings().encryption_key.get_secret_value()).encode())
+    """Fernet with rotation: encrypts with the primary key, decrypts with the primary or any previous key."""
+
+    def __init__(self, key: str | None = None, previous: list[str] | None = None) -> None:
+        s = get_settings()
+        primary = key or s.encryption_key.get_secret_value()
+        if previous is None:
+            previous = [k.strip() for k in s.encryption_keys_previous.get_secret_value().split(",") if k.strip()]
+        self._fernet = MultiFernet([Fernet(primary.encode()), *(Fernet(k.encode()) for k in previous)])
 
     def encrypt(self, plaintext: str | None) -> bytes | None:
         if plaintext is None:
@@ -67,8 +73,17 @@ class Encryptor:
             return None
         try:
             return self._fernet.decrypt(bytes(token)).decode()
-        except InvalidToken as exc:  # pragma: no cover - key rotation problem
-            raise ValueError("cannot decrypt value with the configured key") from exc
+        except InvalidToken as exc:
+            raise ValueError("cannot decrypt value with the configured keys") from exc
+
+    def rotate(self, token: bytes | None) -> bytes | None:
+        """Re-encrypt with the primary key (accepts tokens made with any configured key)."""
+        if token is None:
+            return None
+        try:
+            return self._fernet.rotate(bytes(token))
+        except InvalidToken as exc:
+            raise ValueError("cannot decrypt value with the configured keys") from exc
 
 
 def get_encryptor() -> Encryptor:

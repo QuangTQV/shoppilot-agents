@@ -118,4 +118,3 @@ Daily report narratives from Qwen passed the number post-check in 2 of 2 reports
   with the budget raised; real platform quotas are unverified, so the default stays conservative.
 - `make e2e` covers the demo flow at the API level through the web proxy; the Playwright browser smoke is small.
 - Dashboard UI is functional but plain ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).
-- Encryption-key rotation is manual.

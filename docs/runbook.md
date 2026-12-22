@@ -71,3 +71,19 @@ business keeps running. Check provider status / `SHOPPILOT_OPENAI_BASE_URL`; the
 
 `make verify-audit` reports the first broken row. Treat as a security incident: preserve the DB, do not "repair" rows
 (updates are blocked by design), restore from backup into a separate instance and compare.
+
+## key-rotation
+
+Rotate `SHOPPILOT_ENCRYPTION_KEY` (tokens, buyer PII, message bodies, draft payloads) without downtime:
+
+1. Generate a key: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+2. Set `SHOPPILOT_ENCRYPTION_KEY=<new>` and `SHOPPILOT_ENCRYPTION_KEYS_PREVIOUS=<old>`; restart `api`, `worker`, `beat`.
+   New writes use the new key; old rows still decrypt.
+3. Re-encrypt everything: `docker compose -f deploy/docker-compose.yml exec api python scripts/rotate_encryption_key.py`
+   (batched, idempotent; re-run if interrupted).
+4. Remove the old key from `SHOPPILOT_ENCRYPTION_KEYS_PREVIOUS`, restart again, and destroy the old key.
+   Backups taken before step 3 still need the old key — keep it with them, not with the app.
+
+`SHOPPILOT_SECRET_KEY` (session keys, draft HMACs) has no dual-key mode: rotating it logs everyone out and makes
+pending drafts unconfirmable (they expire in 15 minutes anyway). Rotate it in a quiet window.
+

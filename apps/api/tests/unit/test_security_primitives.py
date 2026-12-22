@@ -169,3 +169,16 @@ def test_platform_specific_code_only_in_adapters() -> None:
 def test_payload_hash_canonicalisation_survives_json_roundtrip() -> None:
     payload = {"price": "100.50", "nested": {"z": 1, "a": [1, 2]}}
     assert payload_fingerprint(json.loads(canonical_json(payload))) == payload_fingerprint(payload)
+
+
+def test_S7_encryptor_key_rotation_reads_old_writes_new() -> None:
+    from cryptography.fernet import Fernet
+
+    old, new = Fernet.generate_key().decode(), Fernet.generate_key().decode()
+    token_old = Encryptor(old, previous=[]).encrypt("0901234567")
+    during = Encryptor(new, previous=[old])
+    assert during.decrypt(token_old) == "0901234567"
+    rotated = during.rotate(token_old)
+    assert Encryptor(new, previous=[]).decrypt(rotated) == "0901234567"
+    with pytest.raises(ValueError):
+        Encryptor(new, previous=[]).decrypt(token_old)

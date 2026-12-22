@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("dev-only-secret-key-change-me")
     # Fernet key (urlsafe base64, 32 bytes) for tokens and buyer PII at rest.
     encryption_key: SecretStr = SecretStr("Zm9yLWRldi1vbmx5LWNoYW5nZS1tZS0zMi1ieXRlcyE=")
+    # Rotation: comma-separated old Fernet keys still accepted for decryption until scripts/rotate_encryption_key.py
+    # has re-encrypted every row with encryption_key; then remove them.
+    encryption_keys_previous: SecretStr = SecretStr("")
 
     session_ttl_seconds: int = 8 * 3600
     cookie_secure: bool = True

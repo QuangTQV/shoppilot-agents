@@ -45,7 +45,8 @@ Method: assets → actors → threats → mitigations, each mitigation mapped to
 ## Residual risks / not covered
 
 - Real Shopee/TikTok signature schemes are unverified; spoofing resistance is only proven against the mock.
-- Key rotation for `SHOPPILOT_ENCRYPTION_KEY` / `SHOPPILOT_SECRET_KEY` is manual (MultiFernet not wired).
+- `SHOPPILOT_ENCRYPTION_KEY` rotates without downtime (MultiFernet + `scripts/rotate_encryption_key.py`); rotating
+  `SHOPPILOT_SECRET_KEY` invalidates sessions and pending drafts (their HMACs), so do it in a quiet window.
 - The PII scrubber is regex/heuristic based; unusual formats may pass. Defence in depth: `local_only` routing.
 - The eval run with a hosted model (`--allow-cloud-for-synthetic`) deliberately relaxes `local_only`; it must only
   ever be used with synthetic data.

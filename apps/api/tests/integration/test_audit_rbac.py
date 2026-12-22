@@ -265,3 +265,23 @@ async def test_viewer_cannot_use_write_endpoints(world: dict[str, Any]) -> None:
     me = (await client.get("http://api/me")).json()
     assert [s["role"] for s in me["shops"]] == ["viewer"]
     assert re.fullmatch(r"[0-9a-f-]{36}", me["id"])
+
+
+async def test_S7_rotate_all_reencrypts_tokens_and_messages(world: dict[str, Any]) -> None:
+    from cryptography.fernet import Fernet
+
+    from app.core.config import get_settings
+    from app.core.crypto import Encryptor
+    from app.db.rotation import rotate_all
+
+    old = get_settings().encryption_key.get_secret_value()
+    new = Fernet.generate_key().decode()
+    async with session_factory()() as s:
+        before = (await s.execute(text("SELECT id, access_token_enc FROM shop_connections ORDER BY id"))).all()
+        counts = await rotate_all(s, Encryptor(new, previous=[old]))
+        after = dict((await s.execute(text("SELECT id, access_token_enc FROM shop_connections"))).all())
+    assert counts["shop_connections"] == len(before) > 0
+    only_new = Encryptor(new, previous=[])
+    for row_id, token in before:
+        assert bytes(after[row_id]) != bytes(token)
+        assert only_new.decrypt(after[row_id]) == Encryptor(old, previous=[]).decrypt(token)
