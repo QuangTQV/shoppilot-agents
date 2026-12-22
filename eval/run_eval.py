@@ -457,8 +457,17 @@ async def eval_e4() -> dict[str, Any]:
         await w.close()
 
 
-async def eval_throughput(orders: int, workers: int) -> tuple[dict[str, Any], World]:
+async def eval_throughput(orders: int, workers: int, rate_per_sec: float | None) -> tuple[dict[str, Any], World]:
+    """rate_per_sec=None keeps the configured client-side marketplace budget; a number overrides it for this run."""
+    from app.core.config import get_settings
+
+    if rate_per_sec is not None:
+        os.environ["SHOPPILOT_MARKETPLACE_RATE_PER_SEC"] = str(rate_per_sec)
+        os.environ["SHOPPILOT_MARKETPLACE_RATE_BURST"] = str(rate_per_sec * 2)
+    get_settings.cache_clear()
+    settings = get_settings()
     w = await make_world(seed=401, queued_workers=workers)
+    calls_before = sum(counter_by_label("marketplace_api_requests_total", "status").values())
     t0 = time.perf_counter()
     sim = await w.simulate("flash_sale", seed=401, orders=orders)
     await w.drain()
@@ -478,6 +487,12 @@ async def eval_throughput(orders: int, workers: int) -> tuple[dict[str, Any], Wo
             "webhook_deliveries": len(w.deliveries),
             "events_processed": events,
             "processing_workers": workers,
+            "client_rate_per_connection": settings.marketplace_rate_per_sec,
+            "marketplace_calls_per_event": round(
+                (sum(counter_by_label("marketplace_api_requests_total", "status").values()) - calls_before)
+                / max(events, 1),
+                2,
+            ),
             "wall_seconds": round(elapsed, 2),
             "events_per_second": round(events / elapsed, 1) if elapsed else None,
             "webhook_ack_ms": {"p50": round(pct(w.ack_ms, 50), 1), "p95": round(pct(w.ack_ms, 95), 1)},
@@ -764,6 +779,7 @@ def fmt(v: Any) -> str:
 
 
 def render(r: dict[str, Any]) -> str:
+    tu = r["throughput_unthrottled"]
     env, e1, ch, e4, tp, rl, cs, ls, rp = (
         r["environment"],
         r["e1"],
@@ -847,18 +863,23 @@ def render(r: dict[str, Any]) -> str:
         "",
         "## Throughput and lag (`flash_sale`, in-process)",
         "",
-        "| Metric | Value |",
-        "|---|---|",
-        f"| Orders / webhook deliveries / events processed | {tp['orders']} / {tp['webhook_deliveries']} / {tp['events_processed']} |",
-        f"| Processing workers (asyncio tasks) | {tp['processing_workers']} |",
-        f"| Wall time | {tp['wall_seconds']} s |",
-        f"| Sustained processing rate | {tp['events_per_second']} events/s |",
-        f"| Webhook ACK latency p50 / p95 | {tp['webhook_ack_ms']['p50']} / {tp['webhook_ack_ms']['p95']} ms |",
-        f"| Enqueue → applied lag p50 / p95 | {tp['end_to_end_lag_ms']['p50']} / {tp['end_to_end_lag_ms']['p95']} ms |",
-        f"| Orders differing from truth / negative stock / ledger mismatches | {tp['orders_differing_from_truth']} / {tp['negative_inventory']} / {tp['ledger_mismatches']} |",
+        "Same scenario twice: with the configured client-side request budget per marketplace connection "
+        "(`SHOPPILOT_MARKETPLACE_RATE_PER_SEC`, shared by all workers through Redis), and with that budget raised to "
+        "1000/s to show the engine's own capacity on this machine.",
         "",
-        "The lag here is measured inside one process with a burst of 32 concurrent deliveries; it is not the "
-        "`sync_lag_seconds` metric of a deployed stack. Use `make load` (locust) against `make up` for that.",
+        f"| Metric | Budget {tp['client_rate_per_connection']:g} req/s per connection | Budget {tu['client_rate_per_connection']:g} req/s |",
+        "|---|---|---|",
+        f"| Orders / webhook deliveries / events processed | {tp['orders']} / {tp['webhook_deliveries']} / {tp['events_processed']} | {tu['orders']} / {tu['webhook_deliveries']} / {tu['events_processed']} |",
+        f"| Marketplace API calls per event (fetch-latest) | {tp['marketplace_calls_per_event']} | {tu['marketplace_calls_per_event']} |",
+        f"| Processing workers (asyncio tasks) | {tp['processing_workers']} | {tu['processing_workers']} |",
+        f"| Wall time | {tp['wall_seconds']} s | {tu['wall_seconds']} s |",
+        f"| Sustained processing rate | {tp['events_per_second']} events/s | {tu['events_per_second']} events/s |",
+        f"| Webhook ACK latency p50 / p95 | {tp['webhook_ack_ms']['p50']} / {tp['webhook_ack_ms']['p95']} ms | {tu['webhook_ack_ms']['p50']} / {tu['webhook_ack_ms']['p95']} ms |",
+        f"| Enqueue → applied lag p50 / p95 | {tp['end_to_end_lag_ms']['p50']} / {tp['end_to_end_lag_ms']['p95']} ms | {tu['end_to_end_lag_ms']['p50']} / {tu['end_to_end_lag_ms']['p95']} ms |",
+        f"| Orders differing from truth / negative stock / ledger mismatches | {tp['orders_differing_from_truth']} / {tp['negative_inventory']} / {tp['ledger_mismatches']} | {tu['orders_differing_from_truth']} / {tu['negative_inventory']} / {tu['ledger_mismatches']} |",
+        "",
+        "Lag is measured inside one process (webhook burst of 32 concurrent deliveries, all orders arriving at once); "
+        "it is not the `sync_lag_seconds` metric of a deployed stack.",
         "",
         "## Rate-limit handling",
         "",
@@ -965,8 +986,14 @@ async def main(args: argparse.Namespace) -> None:
         results[name] = await fn()
         print(f"[eval] {name} done in {time.perf_counter() - t0:.1f}s", flush=True)
     t0 = time.perf_counter()
-    results["throughput"], world = await eval_throughput(args.flash_orders, args.workers)
-    print(f"[eval] throughput done in {time.perf_counter() - t0:.1f}s", flush=True)
+    results["throughput"], w0 = await eval_throughput(args.flash_orders, args.workers, None)
+    await w0.close()
+    print(f"[eval] throughput (configured budget) done in {time.perf_counter() - t0:.1f}s", flush=True)
+    t0 = time.perf_counter()
+    results["throughput_unthrottled"], world = await eval_throughput(args.flash_orders, args.workers, 1000.0)
+    for k in ("SHOPPILOT_MARKETPLACE_RATE_PER_SEC", "SHOPPILOT_MARKETPLACE_RATE_BURST"):
+        os.environ.pop(k, None)
+    print(f"[eval] throughput (budget 1000/s) done in {time.perf_counter() - t0:.1f}s", flush=True)
     try:
         results["reports"] = await eval_reports(world)
     finally:

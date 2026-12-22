@@ -3,6 +3,12 @@ discovery.docker "containers" { host = "unix:///var/run/docker.sock" }
 
 discovery.relabel "shoppilot" {
   targets = discovery.docker.containers.targets
+  // Only this compose project: other containers on the host are none of our business.
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    regex         = "shoppilot"
+    action        = "keep"
+  }
   rule {
     source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
     target_label  = "service"

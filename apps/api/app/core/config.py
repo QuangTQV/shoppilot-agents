@@ -50,6 +50,11 @@ class Settings(BaseSettings):
     tiktok_app_secret: SecretStr = SecretStr("mock-tiktok-app-secret")
     webhook_public_base: str = "http://localhost:8000"
 
+    # Client-side budget per marketplace connection, shared by all workers through Redis. Real platforms publish
+    # per-app/per-shop quotas; keep this below them. It caps sync throughput by design (see eval report).
+    marketplace_rate_per_sec: float = 10.0
+    marketplace_rate_burst: float = 20.0
+
     event_max_attempts: int = 5
     reconcile_overlap_seconds: int = 120
     reconcile_interval_seconds: int = 180

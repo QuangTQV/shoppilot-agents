@@ -116,7 +116,9 @@ def build_raw_adapter(
 ) -> MarketplaceAdapter:
     s = get_settings()
     p = Platform(platform)
-    limiter = TokenBucket(get_redis(), capacity=20, refill_per_sec=10, prefix="mp-rl")
+    limiter = TokenBucket(
+        get_redis(), capacity=s.marketplace_rate_burst, refill_per_sec=s.marketplace_rate_per_sec, prefix="mp-rl"
+    )
     common: dict[str, Any] = {
         "base_url": _base_url(p),
         "external_shop_id": external_shop_id,
