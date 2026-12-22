@@ -19,7 +19,7 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
   return (
     <div className="layout">
       <nav className="side">
-        <div style={{ fontWeight: 700, marginBottom: 4 }}>ShopPilot</div>
+        <div className="brand">◆ ShopPilot</div>
         <select
           value={shop}
           onChange={(e) => (location.href = `/s/${e.target.value}/${section ?? "orders"}`)}
@@ -30,8 +30,11 @@ export default function ShopLayout({ children }: { children: ReactNode }) {
         {SECTIONS.filter((s) => !s.perm || perms.has(s.perm)).map((s) => (
           <a key={s.key} href={`/s/${shop}/${s.key}`} className={s.key === section ? "on" : ""}>{s.label}</a>
         ))}
-        <p className="muted" style={{ marginTop: 16 }}>{me?.email} · {current?.role}</p>
-        <button onClick={logout}>Đăng xuất</button>
+        <div className="me">
+          <div className="me-email" title={me?.email}>{me?.email}</div>
+          <span className="badge">{current?.role}</span>
+          <button onClick={logout} style={{ width: "100%", marginTop: 10 }}>Đăng xuất</button>
+        </div>
       </nav>
       <main>{children}</main>
     </div>

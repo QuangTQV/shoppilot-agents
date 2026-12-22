@@ -2,7 +2,7 @@
 import { FormEvent, JSX, useState } from "react";
 import { useParams } from "next/navigation";
 import { api } from "@/lib/api";
-import { Table, cell, useLoad } from "@/lib/ui";
+import { Stats, Table, cell, useLoad, vi, vnd } from "@/lib/ui";
 
 type Items = { items: Record<string, any>[]; next_cursor?: string | null };
 
@@ -26,7 +26,10 @@ function Orders({ base }: P) {
     <>
       <h1>Đơn hàng</h1>
       <Err msg={err} />
-      <Table rows={data?.items ?? []} />
+      <Table
+        rows={data?.items ?? []}
+        columns={["platform_order_id", "platform", "status", "buyer_ref", "total_amount", "platform_updated_at", "flagged_reason", "id"]}
+      />
       <div className="row" style={{ marginTop: 12 }}>
         {cursor && <button onClick={() => setCursor(null)}>Trang đầu</button>}
         {data?.next_cursor && <button onClick={() => setCursor(data.next_cursor!)}>Trang sau</button>}
@@ -170,7 +173,7 @@ function Drafts({ base }: P) {
       <h1>Bản nháp chờ duyệt</h1>
       <div className="row">
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          {["pending", "executed", "rejected", "expired", "failed"].map((s) => <option key={s}>{s}</option>)}
+          {["pending", "executed", "rejected", "expired", "failed"].map((s) => <option key={s} value={s}>{vi(s)}</option>)}
         </select>
         <span className="muted">
           Mã xác nhận chỉ hiển thị cho người được giao duyệt. Hệ thống chỉ thực thi đúng payload đã lưu (kiểm tra hash).
@@ -296,11 +299,40 @@ function Reports({ base }: P) {
       <Err msg={err || msg} />
       {(data?.items ?? []).map((r, i) => (
         <div className="card" key={i}>
-          <b>{cell(r.date)}</b> <span className="badge">{r.source}</span>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <b>Ngày {r.date}</b>
+            <span className="badge" title="Nguồn câu tóm tắt">{r.source === "llm" ? "AI tóm tắt" : "Mẫu cố định"}</span>
+          </div>
           <p className="chat">{r.narrative}</p>
-          {cell(r.metrics)}
+          <ReportMetrics m={r.metrics ?? {}} />
         </div>
       ))}
+    </>
+  );
+}
+
+const STATUS_VI: Record<string, string> = {
+  processed: "Đã xử lý", received: "Chờ xử lý", processing: "Đang xử lý", failed: "Lỗi (sẽ thử lại)", dead: "Dead letter",
+};
+
+const pct = (v: unknown) => (v === null || v === undefined ? "—" : `${Number(v).toLocaleString("vi-VN")}%`);
+
+function ReportMetrics({ m }: { m: Record<string, any> }) {
+  const skus = (xs: any[] | undefined) =>
+    xs?.length ? xs.map((x) => `${x.sku} (${x.units})`).join(", ") : "—";
+  return (
+    <>
+      <Stats
+        items={[
+          { label: "Đơn hàng", value: cell(m.orders), hint: m.orders_dod_pct != null ? `${pct(m.orders_dod_pct)} so với ngày trước` : undefined },
+          { label: "GMV", value: vnd(m.gmv ?? 0), hint: m.gmv_dod_pct != null ? `${pct(m.gmv_dod_pct)} so với ngày trước` : undefined },
+          { label: "Giá trị TB/đơn", value: vnd(m.aov ?? 0) },
+          { label: "Sản phẩm bán ra", value: cell(m.units) },
+          { label: "Tỷ lệ hủy", value: pct(m.cancel_rate_pct), hint: `${m.cancelled ?? 0} đơn` },
+          { label: "Tỷ lệ trả hàng", value: pct(m.return_rate_pct), hint: `${m.returned ?? 0} đơn` },
+        ]}
+      />
+      <p className="muted">Bán chạy: {skus(m.top_skus)} · Bán chậm: {skus(m.bottom_skus)}</p>
     </>
   );
 }
@@ -363,7 +395,9 @@ function Sync({ base }: P) {
       <Err msg={err} />
       {data && (
         <>
-          <div className="card">{cell(data.counts)}</div>
+          <Stats
+            items={Object.entries(data.counts ?? {}).map(([k, v]) => ({ label: STATUS_VI[k] ?? k, value: cell(v) }))}
+          />
           <h1>Dead letter</h1>
           <Table
             rows={data.dead}

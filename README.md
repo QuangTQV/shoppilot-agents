@@ -43,7 +43,7 @@ Built from [`ShopPilot_Build_Spec.md`](ShopPilot_Build_Spec.md). Everything runs
 Captured from the docker compose stack after `make seed` and `make simulate` (synthetic data;
 regenerate with `npx playwright test -c e2e/screenshots.config.ts` in `apps/web`).
 
-| Operator chat (tool calls, streamed) | Daily report (SQL numbers, AI narrative post-checked) |
+| Operator chat (tool calls, streamed) | Daily report: SQL metrics, AI summary post-checked against them |
 |---|---|
 | <img src="docs/screenshots/06-chat.png" alt="Operator chat" width="440"> | <img src="docs/screenshots/08-reports.png" alt="Daily report" width="440"> |
 | **Orders synced from both platforms** | **Inventory with per-SKU ledger** |
@@ -207,4 +207,4 @@ Daily report narratives from Qwen passed the number post-check in 2 of 2 reports
   (`SHOPPILOT_MARKETPLACE_RATE_PER_SEC`, default 10). The eval shows 15.6 events/s at the default and 88.7 events/s
   with the budget raised; real platform quotas are unverified, so the default stays conservative.
 - `make e2e` covers the demo flow at the API level through the web proxy; the Playwright browser smoke is small.
-- Dashboard UI is functional but plain: tables show raw field names and some JSON ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).
+- Dashboard uses plain CSS without a component library ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)); audit details and some tool payloads are still shown as JSON.
