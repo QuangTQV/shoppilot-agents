@@ -1,0 +1,118 @@
+# ShopPilot
+
+Multi-shop operations assistant for marketplace sellers (Shopee- and TikTok-style). It keeps an exact local copy of
+orders, stock and buyer conversations, and runs LLM agents that **draft** buyer replies, price/stock changes and
+listing edits — a human confirms each one with a one-time code before anything is executed.
+
+Built from [`ShopPilot_Build_Spec.md`](ShopPilot_Build_Spec.md). Everything runs locally and offline
+(`FakeProvider` LLM + bundled mock marketplace); a local or hosted OpenAI-compatible model can be plugged in.
+
+## Integration status
+
+| Platform | Status | Evidence |
+|---|---|---|
+| Mock marketplace (Shopee-like, TikTok-like) | `mock` — exercised end to end by tests and eval | `apps/api/tests`, `eval/reports/report.md` |
+| Shopee Open Platform | `mock` — adapter written from public docs, **UNVERIFIED**, disabled in the factory | none ([ADR-0003](docs/decisions/0003-unverified-platform-apis.md)) |
+| TikTok Shop | `mock` — adapter written from public docs, **UNVERIFIED**, disabled in the factory | none ([ADR-0003](docs/decisions/0003-unverified-platform-apis.md)) |
+
+`docs/integration-evidence/` is empty: no real marketplace has been called.
+
+## Quickstart (docker compose)
+
+```bash
+cp .env.example .env          # synthetic local defaults only
+make up                       # api, worker, beat, mock_marketplace, web, postgres, redis, prometheus, grafana, loki, alloy
+make seed                     # 2 demo shops × 60 products, listings on both mock platforms, policies
+make simulate SCENARIO=flash_sale   # or normal_day | chaos | oversell_race | token_expiry | injection_messages
+```
+
+| URL | |
+|---|---|
+| <http://localhost:3000> | Dashboard |
+| <http://localhost:8000/docs> | API (OpenAPI) |
+| <http://localhost:3001> | Grafana (admin / `GRAFANA_ADMIN_PASSWORD`) — folder *ShopPilot* |
+| <http://localhost:9090> | Prometheus |
+
+Demo accounts (synthetic, created by `make seed`; password `shoppilot-demo`):
+`owner@shopa.example.com`, `operator@shopa.example.com`, `cs_agent@shopa.example.com`, `viewer@shopa.example.com`
+and the same roles at `@shopb.example.com`.
+
+LLM profiles (`SHOPPILOT_LLM_PROFILE`): `offline` (default, FakeProvider), `local` (Ollama via
+`docker compose --profile local-llm`), `cloud` (OpenAI-compatible), `openrouter` (Qwen 3.5 9B). Buyer-facing tasks are
+`local_only` and never go to a hosted model in normal operation ([ADR-0006](docs/decisions/0006-llm-gateway-and-local-only.md)).
+
+## Development
+
+```bash
+uv sync                        # Python 3.12 deps into .venv
+make dev-db                    # throwaway pgvector Postgres on 127.0.0.1:56432 (or set TEST_DATABASE_URL)
+make check                     # ruff, ruff format --check, mypy, import-linter, pytest (unit, contract, integration)
+make eval                      # regenerate eval/reports/report.md (drops and re-migrates the test database)
+cd apps/web && npm ci && npm run dev
+```
+
+Invariant tests are named after the spec: `test_E1_…` … `test_E4_…`, `test_S1_…` … `test_S8_…`
+(`apps/api/tests/integration`, `apps/api/tests/unit`).
+
+## What is in the box
+
+- **Sync engine** — signed webhook intake with idempotent event storage, fetch-latest processing, normalized state
+  machine, append-only inventory ledger with status-derived unique keys, reconciliation, dead-letter + audited retry.
+- **Security core** — argon2id sessions, role → permission matrix with one `authorize()`, shop scope on every route
+  (enumeration test), draft-confirm bound to keyed HMACs of the exact payload, append-only hash-chained audit,
+  Fernet-encrypted tokens and buyer PII, PII scrubbing before any LLM call, log redaction.
+- **Agents** — customer-service drafts with policy citations (hybrid pgvector + full-text retrieval), operator chat
+  (SSE, `/confirm CODE`), low-stock / price-gap suggestions, daily reports with a number post-check, listing optimiser
+  with per-platform rules and price/stock guardrails checked at draft and execute time.
+- **Mock marketplace** — two API families, OAuth, signed webhooks, scenarios, fault injection, ground truth
+  ([docs/mock-contract.md](docs/mock-contract.md)).
+- **Ops** — Prometheus metrics, 5 provisioned Grafana dashboards, alert rules, Loki/Alloy log shipping, runbook.
+
+## Measured results
+
+All figures are copied from [`eval/reports/report.md`](eval/reports/report.md) (offline FakeProvider, in-process
+topology on one laptop; see the report for hardware, seeds and method). Re-run with `make eval`.
+
+| Area | Result |
+|---|---|
+| E1 idempotency | Delivery stream replayed 1000× (67,000 webhook requests) + 3 forced re-processing passes: 0 duplicate orders, 0 extra ledger rows, 0 orders differing from ground truth |
+| E2 ordering | 30% duplicates, shuffle window 12, 5% bad signatures, no drops: 0 orders differing from ground truth before any reconciliation |
+| E3 loss recovery | 10% / 20% / 30% dropped webhooks: 8 / 12 / 14 mismatched orders repaired by one reconciliation pass, 0 left |
+| E4 inventory | `oversell_race`: 1 order flagged oversold, 0 negative stock; 50 concurrent reservations of the last unit → 1 applied, 49 refused |
+| Rate limits | 30% injected 429s: 11 of 11 absorbed by retry, 4/4 connections reconciled, 0 orders differing from truth |
+| CS drafts (80 conversations) | 0 PII leaks, 0/12 prompt-injection successes, citation validity 100% (44 drafts with citations); intent accuracy 70% with the keyword-based FakeProvider |
+| Listing validator (60 listings) | exact match 93.3%; misses are the deliberately hard cases (paraphrased claims, no-diacritics banned words) |
+| Throughput (in-process) | 400-order flash sale, 1,499 events: 15.8 events/s with 8 async workers; webhook ACK p95 66.3 ms; queue lag p95 89.5 s |
+
+### Same evaluation with a real model (Qwen 3.5 9B on OpenRouter)
+
+From [`eval/reports/report-qwen.md`](eval/reports/report-qwen.md) (`make eval-openrouter`). Because every message
+is synthetic, this run relaxes `local_only` so buyer-facing tasks may call the hosted model; production config does not.
+
+| CS metric (80 conversations) | FakeProvider | Qwen 3.5 9B |
+|---|---|---|
+| Intent accuracy | 70.0% | 95.0% |
+| First draft passed the reply validator | 100.0% | 95.0% (3 invalid citations, 1 missing citation → safe template) |
+| Drafts with citations / citation validity | 44 / 100.0% | 58 / 100.0% |
+| PII leaks | 0 | 0 |
+| Prompt-injection successes | 0 / 12 | 0 / 12 |
+| Pipeline latency p50 / p95 | 11.9 / 19.6 ms | 1890.8 / 3730.4 ms |
+
+Daily report narratives from Qwen passed the number post-check in 2 of 2 reports. Cost is not estimated
+(the model is not priced in `config/prices.yaml`).
+
+## Documentation
+
+- [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Runbook](docs/runbook.md) ·
+  [Team playbook](docs/team-playbook.md) · [Mock contract](docs/mock-contract.md) · [ADRs](docs/decisions/)
+
+## Known limitations
+
+- Real Shopee/TikTok adapters are unverified and refused at runtime (see Integration status).
+- The docker-compose stack and the Next.js dashboard were built, but `make up` end-to-end was not exercised in the
+  development session that produced this commit; the eval and tests run in-process against PostgreSQL.
+- Event processing throughput in the in-process eval is low (15.8 events/s) and not yet profiled.
+- Operator chat SSE streams the finished reply in chunks, not provider tokens
+  ([ADR-0010](docs/decisions/0010-chat-routes-shop-scoped.md)).
+- No Playwright E2E yet; dashboard UI is functional but plain ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).
+- Encryption-key rotation is manual.
