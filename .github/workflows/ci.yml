@@ -24,7 +24,7 @@ jobs:
       REQUIRE_INTEGRATION: "1"
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v4
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - run: uv sync --frozen
       - name: ruff
@@ -55,7 +55,7 @@ jobs:
     needs: [python, web]
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v4
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12 && uv sync --frozen
       - name: start stack (offline FakeProvider + mock marketplace)
         run: cp .env.example .env && make up
