@@ -43,7 +43,7 @@ jobs:
     defaults: { run: { working-directory: apps/web } }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - run: npm ci
       - run: npm run typecheck
@@ -63,7 +63,7 @@ jobs:
         run: make seed
       - name: e2e smoke (sync, AI draft, confirm, replay refusal, cross-shop denial, audit chain)
         run: make e2e
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - name: Playwright browser smoke
         working-directory: apps/web
