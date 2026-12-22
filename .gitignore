@@ -29,3 +29,7 @@ eval/.cache/
 eval/data/*.local.*
 
 .DS_Store
+
+# playwright
+apps/web/test-results/
+apps/web/playwright-report/
