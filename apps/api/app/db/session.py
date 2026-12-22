@@ -33,6 +33,14 @@ def configure(url: str) -> None:
     _factory = async_sessionmaker(_engine, expire_on_commit=False)
 
 
+async def dispose() -> None:
+    """Close pooled connections (graceful shutdown)."""
+    global _engine, _factory
+    if _engine is not None:
+        await _engine.dispose()
+    _engine, _factory = None, None
+
+
 async def get_db() -> AsyncIterator[AsyncSession]:
     async with session_factory()() as session:
         yield session

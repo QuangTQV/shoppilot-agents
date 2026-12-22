@@ -87,3 +87,13 @@ Rotate `SHOPPILOT_ENCRYPTION_KEY` (tokens, buyer PII, message bodies, draft payl
 `SHOPPILOT_SECRET_KEY` (session keys, draft HMACs) has no dual-key mode: rotating it logs everyone out and makes
 pending drafts unconfirmable (they expire in 15 minutes anyway). Rotate it in a quiet window.
 
+
+## graceful-shutdown
+
+Containers get `SIGTERM` on `docker compose stop`/redeploy:
+
+- **api**: uvicorn stops accepting connections, waits up to 20 s (`--timeout-graceful-shutdown`) for in-flight requests, then the lifespan closes the DB pool. Exit code 143 is reported by `tini` and is expected.
+- **worker**: Celery does a warm shutdown — finishes the running task (grace 60 s) and does not take new ones. Unacked tasks are redelivered (`acks_late`), and event processing is idempotent, so a killed worker never loses or duplicates an event.
+- **web**: Next.js exits immediately (stateless).
+
+Verified: stopping api/worker/web in the middle of `make simulate SCENARIO=normal_day` left 0 events in `received`/`failed` after restart.

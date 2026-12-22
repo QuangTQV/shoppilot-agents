@@ -7,6 +7,8 @@ x-py: &py
   image: shoppilot-python:local
   env_file: [ ../.env ]
   restart: unless-stopped
+  init: true                 # tini as PID 1: forwards SIGTERM, reaps zombies
+  stop_grace_period: 30s
   depends_on:
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }
@@ -51,6 +53,8 @@ services:
 
   worker:
     <<: *py
+    # SIGTERM = Celery warm shutdown: finish running tasks, stop taking new ones; acks_late re-delivers the rest.
+    stop_grace_period: 60s
     command: ["sh", "-c", "rm -rf /tmp/prom && mkdir -p /tmp/prom && exec celery -A app.workers.celery_app:celery_app worker -Q default,agents -c 4 --loglevel=INFO"]
     environment:
       PROMETHEUS_MULTIPROC_DIR: /tmp/prom
@@ -80,6 +84,8 @@ services:
     build: { context: ../apps/web }
     environment:
       API_INTERNAL_URL: http://api:8000
+    init: true
+    stop_grace_period: 15s
     ports: [ "127.0.0.1:${SHOPPILOT_WEB_PORT:-13000}:3000" ]
     depends_on:
       api: { condition: service_healthy }
