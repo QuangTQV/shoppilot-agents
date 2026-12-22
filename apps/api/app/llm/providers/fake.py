@@ -159,9 +159,9 @@ class FakeProvider:
         orders, gmv = m.get("orders", 0), m.get("gmv", 0)
         cancel = m.get("cancel_rate_pct", 0)
         dod = m.get("orders_dod_pct")
-        parts = [f"Hôm nay shop có {orders} đơn hàng với GMV {gmv} VND.", f"Tỷ lệ hủy là {cancel}%."]
+        parts = [f"Trong ngày, shop có {orders} đơn hàng với GMV {gmv} VND.", f"Tỷ lệ hủy là {cancel}%."]
         if dod is not None:
-            parts.append(f"Số đơn thay đổi {dod}% so với hôm qua.")
+            parts.append(f"Số đơn thay đổi {dod}% so với ngày trước đó.")
         return ChatResponse(text=" ".join(parts))
 
     def _task_listing_rewrite(self, req: ChatRequest, last_user: str) -> ChatResponse:
@@ -210,5 +210,25 @@ class FakeProvider:
 
 
 def _summarise_tool_output(content: str) -> str:
+    """Deterministic, readable rendering of a tool result: one bullet per row, scalar fields only."""
     inner = re.sub(r"</?untrusted_data[^>]*>", "", content).strip()
-    return inner[:800]
+    try:
+        parsed = json.loads(inner)
+    except ValueError:
+        return inner[:800]
+    data = parsed.get("data", parsed) if isinstance(parsed, dict) else parsed
+    if isinstance(parsed, dict) and parsed.get("ok") is False:
+        return str(parsed.get("message") or "Không thực hiện được.")[:800]
+    rows = data if isinstance(data, list) else [data]
+    if not rows:
+        return "Không có kết quả."
+    lines = []
+    for row in rows[:10]:
+        if isinstance(row, dict):
+            fields = [f"{k}: {v}" for k, v in row.items() if v is not None and not isinstance(v, dict | list)]
+            lines.append("- " + ", ".join(fields))
+        else:
+            lines.append(f"- {row}")
+    if len(rows) > 10:
+        lines.append(f"(+{len(rows) - 10} dòng khác)")
+    return "\n".join(lines)[:1500]

@@ -1,11 +1,94 @@
+<div align="center">
+
 # ShopPilot
 
-Multi-shop operations assistant for marketplace sellers (Shopee- and TikTok-style). It keeps an exact local copy of
-orders, stock and buyer conversations, and runs LLM agents that **draft** buyer replies, price/stock changes and
-listing edits — a human confirms each one with a one-time code before anything is executed.
+**Multi-shop operations assistant for Shopee- and TikTok-style marketplace sellers.**
+
+Keeps an exact local copy of orders, stock and buyer conversations, and runs LLM agents that *draft*
+buyer replies, price/stock changes and listing edits. Nothing is executed until a human confirms it with a one-time code.
+
+[![ci](https://github.com/QuangTQV/shoppilot-agents/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/QuangTQV/shoppilot-agents/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![PostgreSQL 16 + pgvector](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-4169E1?logo=postgresql&logoColor=white)
+![Runs offline](https://img.shields.io/badge/runs-offline-success)
+
+<img src="docs/screenshots/05-drafts.png" alt="Pending AI drafts awaiting a one-time confirmation code" width="900">
+
+</div>
 
 Built from [`ShopPilot_Build_Spec.md`](ShopPilot_Build_Spec.md). Everything runs locally and offline
 (`FakeProvider` LLM + bundled mock marketplace); a local or hosted OpenAI-compatible model can be plugged in.
+
+## Contents
+
+- [Highlights](#highlights) · [Screenshots](#screenshots) · [Architecture](#architecture) ·
+  [Integration status](#integration-status) · [Quickstart](#quickstart-docker-compose) · [Development](#development) ·
+  [Measured results](#measured-results) · [Documentation](#documentation) · [Known limitations](#known-limitations)
+
+## Highlights
+
+| | |
+|---|---|
+| **Human in the loop** | Agents only create drafts. A confirmation executes exactly the stored payload, checked by an HMAC of its hash; codes are single-use and expire. |
+| **Exact sync** | Signed, idempotent webhooks, fetch-latest processing and nightly reconciliation. Replaying the full stream 1000× changes nothing. |
+| **Inventory you can audit** | Append-only stock ledger with DB-enforced unique keys; stock never goes negative under concurrent orders. |
+| **Safe by construction** | One `authorize()` for every route and tool, shop scope on every query, PII scrubbed before any LLM call, `local_only` tasks never sent to hosted models. |
+| **Tamper-evident audit** | Hash-chained, append-only audit log, verifiable from the dashboard. |
+| **Operable** | Prometheus metrics, 5 Grafana dashboards, alert rules, Loki logs, runbook, graceful shutdown, key rotation. |
+
+## Screenshots
+
+Captured from the docker compose stack after `make seed` and `make simulate` (synthetic data;
+regenerate with `npx playwright test -c e2e/screenshots.config.ts` in `apps/web`).
+
+| Operator chat (tool calls, streamed) | Daily report (SQL numbers, AI narrative post-checked) |
+|---|---|
+| <img src="docs/screenshots/06-chat.png" alt="Operator chat" width="440"> | <img src="docs/screenshots/08-reports.png" alt="Daily report" width="440"> |
+| **Orders synced from both platforms** | **Inventory with per-SKU ledger** |
+| <img src="docs/screenshots/01-orders.png" alt="Orders" width="440"> | <img src="docs/screenshots/02-inventory.png" alt="Inventory" width="440"> |
+| **Sync health and dead letters** | **Hash-chained audit log** |
+| <img src="docs/screenshots/11-sync.png" alt="Sync health" width="440"> | <img src="docs/screenshots/12-audit.png" alt="Audit log" width="440"> |
+
+More: [listings](docs/screenshots/03-listings.png) · [CS inbox](docs/screenshots/04-inbox.png) ·
+[suggestions](docs/screenshots/07-suggestions.png) · [policies (KB)](docs/screenshots/09-kb.png) ·
+[connections](docs/screenshots/10-connections.png) · [settings](docs/screenshots/13-settings.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph MP[Marketplaces]
+    M[Mock Shopee / TikTok<br/>signed webhooks + REST]
+  end
+  subgraph SP[ShopPilot]
+    API[api · FastAPI<br/>webhooks · REST · SSE chat]
+    W[worker · Celery<br/>sync · agents · reports]
+    B[beat<br/>reconcile · expiry · alerts]
+    WEB[web · Next.js dashboard]
+    PG[(Postgres 16<br/>+ pgvector)]
+    R[(Redis)]
+    GW[LLM gateway<br/>local_only routing]
+  end
+  LLM[FakeProvider · Ollama ·<br/>OpenAI-compatible]
+  OBS[Prometheus · Grafana · Loki]
+  M -- webhooks --> API
+  W -- fetch latest / push stock --> M
+  WEB -- same-origin proxy --> API
+  API --> PG
+  W --> PG
+  API --> R
+  W --> R
+  B --> R
+  W --> GW
+  API --> GW
+  GW --> LLM
+  API -. metrics .-> OBS
+  W -. metrics .-> OBS
+```
+
+Details: [docs/architecture.md](docs/architecture.md). Key decisions are recorded as [ADRs](docs/decisions/).
 
 ## Integration status
 
@@ -18,6 +101,8 @@ Built from [`ShopPilot_Build_Spec.md`](ShopPilot_Build_Spec.md). Everything runs
 `docs/integration-evidence/` is empty: no real marketplace has been called.
 
 ## Quickstart (docker compose)
+
+Requires Docker with Compose v2. No API keys are needed.
 
 ```bash
 cp .env.example .env          # synthetic local defaults only
@@ -122,4 +207,4 @@ Daily report narratives from Qwen passed the number post-check in 2 of 2 reports
   (`SHOPPILOT_MARKETPLACE_RATE_PER_SEC`, default 10). The eval shows 15.6 events/s at the default and 88.7 events/s
   with the budget raised; real platform quotas are unverified, so the default stays conservative.
 - `make e2e` covers the demo flow at the API level through the web proxy; the Playwright browser smoke is small.
-- Dashboard UI is functional but plain ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).
+- Dashboard UI is functional but plain: tables show raw field names and some JSON ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).

@@ -284,11 +284,13 @@ function Suggestions({ base }: P) {
 function Reports({ base }: P) {
   const { data, err, reload } = useLoad<Items>(`${base}/reports`);
   const [msg, setMsg] = useState("");
+  const [day, setDay] = useState(() => new Date().toISOString().slice(0, 10));
   return (
     <>
       <h1>Báo cáo ngày</h1>
       <div className="row">
-        <button onClick={() => api(`${base}/reports/generate`, { method: "POST" }).then(() => reload()).catch((e) => setMsg(e.message))}>Tạo báo cáo hôm nay</button>
+        <input type="date" aria-label="ngày báo cáo" value={day} onChange={(e) => setDay(e.target.value)} />
+        <button onClick={() => api(`${base}/reports/generate?day=${encodeURIComponent(day)}`, { method: "POST" }).then(() => reload()).catch((e) => setMsg(e.message))}>Tạo báo cáo</button>
         <span className="muted">Số liệu tính bằng SQL; câu chữ AI bị loại nếu chứa số không có trong số liệu.</span>
       </div>
       <Err msg={err || msg} />
