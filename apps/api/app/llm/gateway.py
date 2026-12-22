@@ -18,7 +18,7 @@ from app.core.config import get_settings
 from app.core.crypto import canonical_json, sha256_hex
 from app.core.logging import get_logger
 from app.core.resilience import CircuitBreaker, backoff_delay
-from app.llm.types import ChatMessage, ChatRequest, ChatResponse, LLMError, LLMUnavailable
+from app.llm.types import ChatMessage, ChatRequest, ChatResponse, DeltaCallback, LLMError, LLMUnavailable
 from app.observability import metrics
 
 log = get_logger(__name__)
@@ -139,11 +139,22 @@ class LLMGateway:
         p = self.config.prices.get(model, {})
         return (tokens_in * p.get("in", 0.0) + tokens_out * p.get("out", 0.0)) / 1_000_000
 
-    async def chat(self, req: ChatRequest) -> ChatResponse:
+    async def chat(self, req: ChatRequest, on_delta: DeltaCallback | None = None) -> ChatResponse:
+        """Route, call, account. With on_delta, providers that support it stream text deltas; others deliver the
+        final text in one delta. Once any delta was emitted, a failure is raised instead of silently switching
+        provider mid-answer."""
         route = self.config.route(req.task)
+        emitted = False
+
+        async def relay(text: str) -> None:
+            nonlocal emitted
+            emitted = True
+            if on_delta is not None:
+                await on_delta(text)
+
         req = req.model_copy(update={"max_tokens": min(req.max_tokens, route.max_tokens) or route.max_tokens})
         cache_key = None
-        if self.cache is not None and route.cache and req.temperature == 0 and not req.tools:
+        if on_delta is None and self.cache is not None and route.cache and req.temperature == 0 and not req.tools:
             cache_key = "llm:" + sha256_hex(canonical_json(req.model_dump(exclude={"metadata"})))
             hit = await self.cache.get(cache_key)
             if hit:
@@ -158,9 +169,16 @@ class LLMGateway:
             model = route.model if name == route.provider else None
             for attempt in range(self.attempts):
                 started = time.perf_counter()
+                call_req = req.model_copy(update={"model": req.model or model})
+                streams = on_delta is not None and hasattr(provider, "chat_stream")
                 try:
-                    resp = await provider.chat(req.model_copy(update={"model": req.model or model}))
+                    if streams:
+                        resp = await provider.chat_stream(call_req, relay)  # type: ignore[attr-defined]
+                    else:
+                        resp = await provider.chat(call_req)
                 except LLMUnavailable as exc:
+                    if emitted:
+                        raise
                     last_exc = exc
                     self.breaker.record_failure(name)
                     metrics.LLM_REQUESTS.labels(name, model or "default", req.task, "error").inc()
@@ -172,6 +190,8 @@ class LLMGateway:
                     metrics.LLM_REQUESTS.labels(name, model or "default", req.task, "error").inc()
                     break
                 self.breaker.record_success(name)
+                if on_delta is not None and not streams and resp.text and not resp.tool_calls:
+                    await relay(resp.text)
                 elapsed = time.perf_counter() - started
                 resp.cost_usd = self._cost(resp.model, resp.usage.tokens_in, resp.usage.tokens_out)
                 metrics.LLM_REQUESTS.labels(name, resp.model, req.task, "ok").inc()

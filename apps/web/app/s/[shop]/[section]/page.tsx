@@ -220,13 +220,27 @@ function Chat({ base }: P) {
     const es = new EventSource(`/api${base}/chat/stream?message=${encodeURIComponent(q)}`);
     es.addEventListener("token", (ev) => {
       const t = JSON.parse((ev as MessageEvent).data).text as string;
-      setLog((l) => [...l.slice(0, -1), { who: "trợ lý", text: l[l.length - 1].text + t }]);
+      setLog((l) => {
+        const prev = l[l.length - 1].text;
+        return [...l.slice(0, -1), { who: "trợ lý", text: (prev.startsWith("(đang tra cứu") ? "" : prev) + t }];
+      });
+    });
+    const setLast = (text: string) => setLog((l) => [...l.slice(0, -1), { who: "trợ lý", text }]);
+    es.addEventListener("discard", () => setLast("")); // text that preceded a tool call
+    es.addEventListener("tool", (ev) => {
+      const name = JSON.parse((ev as MessageEvent).data).name as string;
+      setLast(`(đang tra cứu: ${name}…)`);
     });
     es.addEventListener("done", (ev) => {
       const d = JSON.parse((ev as MessageEvent).data);
+      setLast(d.reply ?? "");
       if (d.drafts?.length) setLog((l) => [...l, { who: "hệ thống", text: `Đã tạo ${d.drafts.length} bản nháp — xem mục "Bản nháp chờ duyệt".` }]);
       es.close();
       setBusy(false);
+    });
+    es.addEventListener("error", (ev) => {
+      const data = (ev as MessageEvent).data;
+      if (data) setLast(`Lỗi: ${JSON.parse(data).message}`);
     });
     es.onerror = () => {
       es.close();

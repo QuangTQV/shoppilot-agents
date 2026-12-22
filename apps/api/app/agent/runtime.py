@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import uuid
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -90,6 +91,9 @@ async def finish_run(ctx: ToolContext, run_id: uuid.UUID, outcome: AgentOutcome,
     metrics.AGENT_STEPS.observe(outcome.steps)
 
 
+EventCallback = Callable[[str, dict[str, Any]], Awaitable[None]]
+
+
 async def run_agent(
     *,
     gateway: LLMGateway,
@@ -100,7 +104,10 @@ async def run_agent(
     task: str = "operator_chat",
     history: list[ChatMessage] | None = None,
     budget: Budget | None = None,
+    on_event: EventCallback | None = None,
 ) -> AgentOutcome:
+    """on_event (optional) receives ("token", {"text"}) while the model writes, ("discard", {}) when the text of
+    that step turned out to precede tool calls, and ("tool", {"name"}) for each tool the agent runs."""
     s = get_settings()
     budget = budget or Budget(s.agent_max_steps, s.agent_max_tokens, s.agent_max_seconds)
     run_id = await start_run(ctx, trigger)
@@ -120,7 +127,19 @@ async def run_agent(
             outcome.steps = step + 1
             if time.monotonic() - started > budget.max_seconds:
                 raise BudgetExceeded("wall-clock budget exceeded")
-            resp = await gateway.chat(ChatRequest(task=task, messages=messages, tools=schemas))
+            streamed = False
+
+            async def forward(text: str) -> None:
+                nonlocal streamed
+                streamed = True
+                if on_event is not None:
+                    await on_event("token", {"text": text})
+
+            resp = await gateway.chat(
+                ChatRequest(task=task, messages=messages, tools=schemas), on_delta=forward if on_event else None
+            )
+            if resp.tool_calls and streamed and on_event is not None:
+                await on_event("discard", {})
             outcome.tokens_in += resp.usage.tokens_in
             outcome.tokens_out += resp.usage.tokens_out
             outcome.cost_usd += resp.cost_usd
@@ -133,6 +152,8 @@ async def run_agent(
             messages.append(ChatMessage(role="assistant", content=resp.text or "", tool_calls=resp.tool_calls))
             for call in resp.tool_calls:
                 outcome.tool_calls.append(call.name)
+                if on_event is not None:
+                    await on_event("tool", {"name": call.name})
                 result = await runner.execute(ctx, call.name, call.arguments)
                 if result.pending_action_id:
                     outcome.drafts.append(result)

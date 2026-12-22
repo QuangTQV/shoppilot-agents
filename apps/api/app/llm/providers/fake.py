@@ -12,7 +12,7 @@ import re
 from collections import deque
 from typing import Any
 
-from app.llm.types import ChatRequest, ChatResponse, ToolCall, Usage
+from app.llm.types import ChatRequest, ChatResponse, DeltaCallback, ToolCall, Usage
 
 EMBED_DIM = 1024
 _TOKEN_RE = re.compile(r"[\wÀ-ỹ]+", re.UNICODE)
@@ -73,6 +73,15 @@ class FakeProvider:
     def __init__(self, script: list[ChatResponse] | None = None) -> None:
         self.script: deque[ChatResponse] = deque(script or [])
         self.calls: list[ChatRequest] = []
+
+    async def chat_stream(self, req: ChatRequest, on_delta: DeltaCallback) -> ChatResponse:
+        """Same answer as chat(), emitted word by word so the SSE path is exercised offline."""
+        resp = await self.chat(req)
+        if not resp.tool_calls:
+            words = resp.text.split(" ")
+            for i, w in enumerate(words):
+                await on_delta(w + (" " if i < len(words) - 1 else ""))
+        return resp
 
     async def chat(self, req: ChatRequest) -> ChatResponse:
         self.calls.append(req)

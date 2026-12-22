@@ -64,7 +64,7 @@ Invariant tests are named after the spec: `test_E1_…` … `test_E4_…`, `test
   (enumeration test), draft-confirm bound to keyed HMACs of the exact payload, append-only hash-chained audit,
   Fernet-encrypted tokens and buyer PII, PII scrubbing before any LLM call, log redaction.
 - **Agents** — customer-service drafts with policy citations (hybrid pgvector + full-text retrieval), operator chat
-  (SSE, `/confirm CODE`), low-stock / price-gap suggestions, daily reports with a number post-check, listing optimiser
+  (SSE with provider token streaming, `/confirm CODE`), low-stock / price-gap suggestions, daily reports with a number post-check, listing optimiser
   with per-platform rules and price/stock guardrails checked at draft and execute time.
 - **Mock marketplace** — two API families, OAuth, signed webhooks, scenarios, fault injection, ground truth
   ([docs/mock-contract.md](docs/mock-contract.md)).
@@ -117,7 +117,5 @@ Daily report narratives from Qwen passed the number post-check in 2 of 2 reports
   (`SHOPPILOT_MARKETPLACE_RATE_PER_SEC`, default 10). The eval shows 15.6 events/s at the default and 88.7 events/s
   with the budget raised; real platform quotas are unverified, so the default stays conservative.
 - `make e2e` covers the demo flow at the API level through the web proxy; the Playwright browser smoke is small.
-- Operator chat SSE streams the finished reply in chunks, not provider tokens
-  ([ADR-0010](docs/decisions/0010-chat-routes-shop-scoped.md)).
 - Dashboard UI is functional but plain ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).
 - Encryption-key rotation is manual.

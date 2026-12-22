@@ -503,3 +503,31 @@ async def test_chat_confirm_command(world: dict[str, Any], session: Any, fake_ga
         f"http://api/shops/{a.shop_id}/chat", json={"message": f"/confirm {body['confirmation_code']}"}
     )
     assert r.status_code == 200 and r.json()["status"] == "executed", r.text
+
+
+async def test_chat_stream_emits_provider_tokens_tool_events_and_final_reply(
+    world: dict[str, Any], fake_gateway: Any
+) -> None:
+    a = world["a"]
+    client: httpx.AsyncClient = world["client"]
+    await client.post(
+        "http://api/auth/login", json={"email": "operator@shopa.example.com", "password": "shoppilot-demo"}
+    )
+    events: list[tuple[str, dict[str, Any]]] = []
+    async with client.stream(
+        "GET", f"http://api/shops/{a.shop_id}/chat/stream", params={"message": "Sản phẩm nào sắp hết tồn kho?"}
+    ) as resp:
+        assert resp.status_code == 200
+        kind = ""
+        async for line in resp.aiter_lines():
+            if line.startswith("event:"):
+                kind = line.split(":", 1)[1].strip()
+            elif line.startswith("data:"):
+                events.append((kind, json.loads(line.split(":", 1)[1])))
+    kinds = [k for k, _ in events]
+    assert kinds[0] == "status" and kinds[-1] == "done"
+    assert ("tool", {"name": "list_low_stock"}) in events
+    tokens = [d["text"] for k, d in events if k == "token"]
+    assert len(tokens) > 1  # streamed in pieces, not one blob
+    done = events[-1][1]
+    assert "".join(tokens) == done["reply"] and done["status"] == "completed"

@@ -183,3 +183,77 @@ async def test_openai_compatible_provider_sends_configured_extra_body() -> None:
     r = await p.chat(ChatRequest(task="cs_reply", messages=[ChatMessage(role="user", content="hi")], max_tokens=50))
     assert r.text == "ok"
     assert seen["reasoning"] == {"enabled": False} and seen["model"] == "qwen/qwen3.5-9b" and seen["max_tokens"] == 50
+
+
+async def test_openai_compatible_stream_parses_text_and_tool_call_deltas() -> None:
+    import json as _json
+
+    import httpx
+
+    from app.llm.providers.openai_compatible import OpenAICompatibleProvider
+
+    chunks = [
+        {"choices": [{"delta": {"content": "Xin "}}]},
+        {"choices": [{"delta": {"content": "chào"}}]},
+        {
+            "choices": [
+                {
+                    "delta": {
+                        "tool_calls": [
+                            {"index": 0, "id": "c1", "function": {"name": "get_order", "arguments": '{"platform_'}}
+                        ]
+                    }
+                }
+            ]
+        },
+        {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": 'order_id": "X1"}'}}]}}]},
+        {"choices": [], "usage": {"prompt_tokens": 9, "completion_tokens": 4}},
+    ]
+    sse = "".join(f"data: {_json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
+    seen: dict[str, Any] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.update(_json.loads(request.content))
+        return httpx.Response(200, content=sse.encode(), headers={"content-type": "text/event-stream"})
+
+    p = OpenAICompatibleProvider(
+        name="x", base_url="http://llm.test/v1", default_model="m", transport=httpx.MockTransport(handler)
+    )
+    deltas: list[str] = []
+
+    async def on_delta(t: str) -> None:
+        deltas.append(t)
+
+    r = await p.chat_stream(
+        ChatRequest(task="operator_chat", messages=[ChatMessage(role="user", content="hi")]), on_delta
+    )
+    assert seen["stream"] is True
+    assert deltas == ["Xin ", "chào"] and r.text == "Xin chào"
+    assert r.tool_calls[0].name == "get_order" and r.tool_calls[0].arguments == {"platform_order_id": "X1"}
+    assert (r.usage.tokens_in, r.usage.tokens_out) == (9, 4)
+
+
+async def test_gateway_delivers_one_delta_for_non_streaming_providers() -> None:
+    class Plain:
+        name = "plain"
+        is_local = True
+
+        async def chat(self, req: ChatRequest) -> ChatResponse:
+            return ChatResponse(text="toàn bộ câu trả lời", model="m")
+
+        async def embed(self, texts: list[str]) -> list[list[float]]:
+            return []
+
+    cfg = GatewayConfig(
+        providers={"plain": {"type": "x", "local": True}},
+        profile={"default": {"provider": "plain"}},
+        tasks={"operator_chat": {"local_only": True}},
+    )
+    gw = LLMGateway(cfg, {"plain": Plain()})
+    deltas: list[str] = []
+
+    async def on_delta(t: str) -> None:
+        deltas.append(t)
+
+    r = await gw.chat(ChatRequest(task="operator_chat", messages=[ChatMessage(role="user", content="hi")]), on_delta)
+    assert deltas == ["toàn bộ câu trả lời"] and r.text == deltas[0]

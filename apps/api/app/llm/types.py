@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -62,3 +63,7 @@ class LLMUnavailable(LLMError):
 
 
 ChatMessage.model_rebuild()
+
+
+# Receives text deltas while a streaming provider generates (operator chat SSE).
+DeltaCallback = Callable[[str], Awaitable[None]]
