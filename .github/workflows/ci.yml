@@ -1,0 +1,59 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: shoppilot, POSTGRES_PASSWORD: shoppilot, POSTGRES_DB: shoppilot_test }
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U shoppilot" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: [ "6379:6379" ]
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://shoppilot:shoppilot@localhost:5432/shoppilot_test
+      PYTHONPATH: apps/api:apps
+      REQUIRE_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv python install 3.12
+      - run: uv sync --frozen
+      - name: ruff
+        run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
+      - name: mypy
+        run: .venv/bin/mypy
+      - name: import-linter (provider and adapter boundaries)
+        run: .venv/bin/lint-imports
+      - name: migrations render offline
+        run: MIGRATIONS_DATABASE_URL=$TEST_DATABASE_URL .venv/bin/alembic upgrade head --sql > /dev/null
+      - name: pytest (unit, contract, integration incl. E1-E4 and S1-S8)
+        run: .venv/bin/pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm audit --omit=dev
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

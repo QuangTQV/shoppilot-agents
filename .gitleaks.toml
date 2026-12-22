@@ -1,0 +1,12 @@
+# Default rules, plus an allowlist for the deliberately fake dev defaults documented in .env.example.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "synthetic local-dev values"
+regexes = [
+  '''dev-only-secret-key-change-me''',
+  '''Zm9yLWRldi1vbmx5LWNoYW5nZS1tZS0zMi1ieXRlcyE=''',
+  '''mock-(shopee|tiktok)-[a-z-]+''',
+]
+paths = [ '''uv\.lock''', '''apps/web/package-lock\.json''' ]

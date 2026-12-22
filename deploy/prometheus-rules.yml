@@ -1,0 +1,31 @@
+groups:
+  - name: shoppilot
+    rules:
+      - alert: SyncLagHigh
+        expr: histogram_quantile(0.95, sum(rate(sync_lag_seconds_bucket[10m])) by (le)) > 300
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "p95 sync lag above 5 minutes", runbook: "docs/runbook.md#sync-lag" }
+      - alert: DeadLetterGrowing
+        expr: increase(events_dead_total[30m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "events moved to dead letter", runbook: "docs/runbook.md#dead-letter" }
+      - alert: MarketplaceRateLimited
+        expr: sum(rate(marketplace_rate_limited_total[5m])) by (platform) > 0.5
+        for: 10m
+        labels: { severity: info }
+        annotations: { summary: "sustained 429s from {{ $labels.platform }}", runbook: "docs/runbook.md#rate-limits" }
+      - alert: LlmErrorRate
+        expr: sum(rate(llm_requests_total{status!="ok"}[10m])) / clamp_min(sum(rate(llm_requests_total[10m])), 1e-9) > 0.2
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "more than 20% of LLM calls failing", runbook: "docs/runbook.md#llm-outage" }
+      - alert: OversellRefusals
+        expr: increase(inventory_oversold_total[1h]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "orders flagged oversold", runbook: "docs/runbook.md#oversold" }
+      - alert: ApiErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "API 5xx above 5%", runbook: "docs/runbook.md#api-errors" }

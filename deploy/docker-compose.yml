@@ -1,0 +1,129 @@
+# ShopPilot local stack. `make up` (or `docker compose -f deploy/docker-compose.yml --env-file .env up -d --build`).
+# Runs fully offline: FakeProvider LLM + mock marketplace. No paid keys.
+name: shoppilot
+
+x-py: &py
+  build: { context: .., dockerfile: deploy/python.Dockerfile }
+  image: shoppilot-python:local
+  env_file: [ ../.env ]
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: shoppilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shoppilot}
+      POSTGRES_DB: shoppilot
+      SHOPPILOT_APP_DB_PASSWORD: ${SHOPPILOT_APP_DB_PASSWORD:-shoppilot-app}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/10-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    ports: [ "127.0.0.1:5432:5432" ]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U shoppilot -d shoppilot"], interval: 5s, timeout: 3s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [ redisdata:/data ]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20 }
+
+  migrate:
+    <<: *py
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+
+  api:
+    <<: *py
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    ports: [ "127.0.0.1:8000:8000" ]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    <<: *py
+    command: ["sh", "-c", "rm -rf /tmp/prom && mkdir -p /tmp/prom && exec celery -A app.workers.celery_app:celery_app worker -Q default,agents -c 4 --loglevel=INFO"]
+    environment:
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prom
+      SHOPPILOT_WORKER_METRICS_PORT: "9101"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  beat:
+    <<: *py
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  mock_marketplace:
+    <<: *py
+    depends_on: {}
+    command: ["uvicorn", "mock_marketplace.app:app", "--host", "0.0.0.0", "--port", "8100"]
+    ports: [ "127.0.0.1:8100:8100" ]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8100/_control/stats')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: { context: ../apps/web }
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports: [ "127.0.0.1:3000:3000" ]
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus-rules.yml:/etc/prometheus/rules.yml:ro
+    ports: [ "127.0.0.1:9090:9090" ]
+
+  loki:
+    image: grafana/loki:3.3.2
+    command: ["-config.file=/etc/loki/config.yml"]
+    volumes: [ ./loki/config.yml:/etc/loki/config.yml:ro ]
+
+  alloy:
+    image: grafana/alloy:v1.5.1
+    command: ["run", "/etc/alloy/config.alloy"]
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [ loki ]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: [ "127.0.0.1:3001:3000" ]
+    depends_on: [ prometheus, loki ]
+
+  # Optional: `docker compose --profile local-llm up` + SHOPPILOT_LLM_PROFILE=local
+  local-llm:
+    image: ollama/ollama:0.5.4
+    profiles: [ local-llm ]
+    volumes: [ ollama:/root/.ollama ]
+    ports: [ "127.0.0.1:11434:11434" ]
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  ollama: {}

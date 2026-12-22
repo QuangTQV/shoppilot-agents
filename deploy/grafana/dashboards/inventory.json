@@ -1,0 +1,72 @@
+{
+  "uid": "sp-inventory",
+  "title": "ShopPilot \u00b7 Inventory",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "tags": [
+    "shoppilot"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Orders applied",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(orders_applied_total[5m])) by (platform, result)",
+          "legendFormat": "{{platform}} {{result}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Oversold refusals",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(inventory_oversold_total[1h]))",
+          "legendFormat": "per hour"
+        }
+      ]
+    }
+  ]
+}

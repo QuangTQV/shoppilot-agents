@@ -1,0 +1,24 @@
+// Ship container stdout (JSON logs, already PII-redacted by app.core.logging) to Loki.
+discovery.docker "containers" { host = "unix:///var/run/docker.sock" }
+
+discovery.relabel "shoppilot" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "logs" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.shoppilot.output
+  forward_to = [loki.process.json.receiver]
+}
+
+loki.process "json" {
+  stage.json { expressions = { level = "level", shop_id = "shop_id" } }
+  stage.labels { values = { level = "" } }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" { endpoint { url = "http://loki:3100/loki/api/v1/push" } }
