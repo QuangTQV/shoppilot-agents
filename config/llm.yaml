@@ -1,0 +1,51 @@
+# Task -> provider/model routing. Providers are defined below; secrets come only from env.
+# local_only: true means the task may only run on a provider marked `local: true`
+# (buyer-facing drafts contain pseudonymised but still sensitive context).
+providers:
+  fake:
+    type: fake
+    local: true
+  local:
+    type: openai_compatible
+    base_url_env: SHOPPILOT_LOCAL_LLM_BASE_URL   # e.g. http://ollama:11434/v1
+    default_base_url: http://localhost:11434/v1
+    model: qwen2.5:7b-instruct
+    local: true
+  openai:
+    type: openai_compatible
+    base_url_env: SHOPPILOT_OPENAI_BASE_URL
+    default_base_url: https://api.openai.com/v1
+    api_key_env: SHOPPILOT_OPENAI_API_KEY
+    model: gpt-4o-mini
+    local: false
+  openrouter:
+    type: openai_compatible
+    base_url_env: SHOPPILOT_OPENROUTER_BASE_URL
+    default_base_url: https://openrouter.ai/api/v1
+    api_key_env: SHOPPILOT_OPENROUTER_API_KEY
+    model_env: SHOPPILOT_OPENROUTER_MODEL
+    model: qwen/qwen3.5-9b
+    local: false
+    # Qwen 3.5 otherwise spends the whole max_tokens budget on hidden reasoning and returns empty content.
+    extra_body: { reasoning: { enabled: false } }
+
+# Active profile is chosen by SHOPPILOT_LLM_PROFILE (default: offline).
+profiles:
+  offline:
+    default: { provider: fake, model: fake-1 }
+  local:
+    default: { provider: local, fallback: [fake] }
+  cloud:
+    default: { provider: openai, fallback: [local, fake] }
+  # Hosted Qwen 9B via OpenRouter. local_only tasks (buyer drafts, intent, operator chat) still refuse it
+  # and fall back to `fake`; only eval/run_eval.py --allow-cloud-for-synthetic relaxes that, on synthetic data.
+  openrouter:
+    default: { provider: openrouter, fallback: [fake] }
+
+tasks:
+  cs_reply:         { local_only: true,  cache: false, max_tokens: 400 }
+  listing_rewrite:  { local_only: false, cache: true,  max_tokens: 500 }
+  report_narrative: { local_only: false, cache: true,  max_tokens: 300 }
+  rag_answer:       { local_only: true,  cache: false, max_tokens: 400 }
+  intent_classify:  { local_only: true,  cache: true,  max_tokens: 30 }
+  operator_chat:    { local_only: true,  cache: false, max_tokens: 600 }

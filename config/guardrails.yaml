@@ -1,0 +1,6 @@
+# Price/stock guardrails, enforced in code at draft time AND at execute time (spec 8.2).
+max_price_change_pct: 20       # max single change, either direction
+min_margin_pct: 5              # never below cost_price * (1 + min_margin)
+price_gap_threshold_pct: 15    # same product priced differently across platforms beyond this -> suggestion
+low_stock_days_of_cover: 7     # suggestion when stock / avg_daily_units_14d is below this
+max_stock_adjust_units: 1000   # max absolute manual adjustment per draft
