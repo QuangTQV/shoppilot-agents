@@ -33,3 +33,4 @@ eval/data/*.local.*
 # playwright
 apps/web/test-results/
 apps/web/playwright-report/
+eval/reports/ci-smoke.*

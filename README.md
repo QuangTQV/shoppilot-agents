@@ -56,6 +56,11 @@ cd apps/web && npm ci && npm run dev
 Invariant tests are named after the spec: `test_E1_…` … `test_E4_…`, `test_S1_…` … `test_S8_…`
 (`apps/api/tests/integration`, `apps/api/tests/unit`).
 
+CI (`.github/workflows/ci.yml`) runs the checks above, a small eval smoke with `--check` (fails if any must-be-zero
+invariant metric is non-zero), the web build, gitleaks, a full `docker compose` stack with `make e2e` and Playwright,
+and on `main` pushes `ghcr.io/<owner>/shoppilot-python` and `shoppilot-web` tagged with the commit SHA.
+Encryption keys rotate without downtime: see [runbook § key-rotation](docs/runbook.md#key-rotation).
+
 ## What is in the box
 
 - **Sync engine** — signed webhook intake with idempotent event storage, fetch-latest processing, normalized state
