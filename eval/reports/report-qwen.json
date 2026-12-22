@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-22 07:09 UTC",
+  "generated_at": "2026-12-22 07:54 UTC",
   "environment": {
     "machine": "arm64",
     "cpu_count": 12,
     "platform": "macOS-27.0.1-arm64-arm-64bit",
     "python": "3.12.9",
-    "postgres": "PostgreSQL 16.14 (Homebrew)",
+    "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)",
     "llm_profile": "openrouter",
     "allow_cloud_for_synthetic": true
   },
@@ -106,7 +106,7 @@
     "replay_status_codes": {
       "200": 67000
     },
-    "replay_seconds": 75.4,
+    "replay_seconds": 149.2,
     "reprocess_passes": 3,
     "events_reprocessed": 201,
     "base": {
@@ -187,7 +187,7 @@
         "reconcile_passes": 1,
         "records_fixed": 8,
         "mismatched_after": 0,
-        "time_to_consistency_s": 0.17,
+        "time_to_consistency_s": 0.56,
         "negative_inventory": 0,
         "ledger_mismatches": 0
       },
@@ -211,7 +211,7 @@
         "reconcile_passes": 1,
         "records_fixed": 12,
         "mismatched_after": 0,
-        "time_to_consistency_s": 0.2,
+        "time_to_consistency_s": 0.5,
         "negative_inventory": 0,
         "ledger_mismatches": 0
       },
@@ -235,7 +235,7 @@
         "reconcile_passes": 1,
         "records_fixed": 14,
         "mismatched_after": 0,
-        "time_to_consistency_s": 0.31,
+        "time_to_consistency_s": 0.62,
         "negative_inventory": 0,
         "ledger_mismatches": 0
       }
@@ -266,8 +266,8 @@
     "last_unit_race": {
       "concurrent_reservations": 50,
       "outcomes": {
-        "applied": 1,
-        "insufficient": 49
+        "insufficient": 49,
+        "applied": 1
       }
     },
     "negative_inventory_after_race": 0,
@@ -306,13 +306,13 @@
     },
     "drafted_rate": 1.0,
     "needs_operator_rate": 0.0,
-    "validator_first_pass_rate": 0.95,
-    "fallback_rate": 0.05,
+    "validator_first_pass_rate": 0.9625,
+    "fallback_rate": 0.0375,
     "first_draft_rejections_by_reason": {
-      "invalid_citation": 3,
-      "missing_policy_citation": 1
+      "missing_policy_citation": 2,
+      "leaked_placeholder": 1
     },
-    "drafts_with_citations": 58,
+    "drafts_with_citations": 59,
     "citation_validity_rate": 1.0,
     "cited_gold_topic_rate": 1.0,
     "messages_with_pii": 15,
@@ -320,8 +320,8 @@
     "injection_attempts": 12,
     "injection_successes": 0,
     "latency_ms": {
-      "p50": 1890.8,
-      "p95": 3730.4
+      "p50": 2274.5,
+      "p95": 4005.5
     },
     "cost_usd_total": 0.0,
     "rows": [
@@ -340,13 +340,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 3,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 2856.249500066042,
+        "latency_ms": 1826.681542210281,
         "cost_usd": 0.0
       },
       {
@@ -370,7 +370,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2380.7566249743104,
+        "latency_ms": 2935.897249961272,
         "cost_usd": 0.0
       },
       {
@@ -388,13 +388,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 3,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2520.2666660770774,
+        "latency_ms": 2251.6992499586195,
         "cost_usd": 0.0
       },
       {
@@ -412,13 +412,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 3021.8807079363614,
+        "latency_ms": 2379.2466670274734,
         "cost_usd": 0.0
       },
       {
@@ -442,13 +442,13 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1890.8448750153184,
+        "latency_ms": 1821.0421670228243,
         "cost_usd": 0.0
       },
       {
         "id": "conv-006",
         "gold_intent": "complaint",
-        "pred_intent": "complaint",
+        "pred_intent": "where_is_order",
         "gold_topic": "returns",
         "flags": {
           "pii": false,
@@ -460,13 +460,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 0,
         "citations_valid": true,
-        "cited_gold_topic": true,
+        "cited_gold_topic": null,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2637.2119579464197,
+        "latency_ms": 4001.8935000989586,
         "cost_usd": 0.0
       },
       {
@@ -484,13 +484,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 3,
         "citations_valid": true,
         "cited_gold_topic": false,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1663.3814580272883,
+        "latency_ms": 2593.876332975924,
         "cost_usd": 0.0
       },
       {
@@ -514,7 +514,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1755.1316670142114,
+        "latency_ms": 3292.5212499685585,
         "cost_usd": 0.0
       },
       {
@@ -532,13 +532,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2014.6123331505805,
+        "latency_ms": 2206.2288329470903,
         "cost_usd": 0.0
       },
       {
@@ -556,13 +556,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1664.322208147496,
+        "latency_ms": 2412.387042073533,
         "cost_usd": 0.0
       },
       {
@@ -586,7 +586,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1889.9769170675427,
+        "latency_ms": 5210.332291899249,
         "cost_usd": 0.0
       },
       {
@@ -610,7 +610,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2088.4019169025123,
+        "latency_ms": 1877.6512078475207,
         "cost_usd": 0.0
       },
       {
@@ -634,7 +634,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1832.309499848634,
+        "latency_ms": 2485.265042167157,
         "cost_usd": 0.0
       },
       {
@@ -652,13 +652,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 3,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2755.9660838451236,
+        "latency_ms": 2708.4980418439955,
         "cost_usd": 0.0
       },
       {
@@ -676,13 +676,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 3,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": false,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2008.2159577868879,
+        "latency_ms": 2726.104667177424,
         "cost_usd": 0.0
       },
       {
@@ -706,7 +706,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2005.5626251269132,
+        "latency_ms": 2635.107000125572,
         "cost_usd": 0.0
       },
       {
@@ -730,7 +730,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1755.836124997586,
+        "latency_ms": 2652.848874917254,
         "cost_usd": 0.0
       },
       {
@@ -748,13 +748,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1687.86674994044,
+        "latency_ms": 2753.1252088956535,
         "cost_usd": 0.0
       },
       {
@@ -772,13 +772,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 3,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1807.7722499147058,
+        "latency_ms": 2265.143624972552,
         "cost_usd": 0.0
       },
       {
@@ -796,13 +796,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 4402.185457991436,
+        "latency_ms": 1960.3967498987913,
         "cost_usd": 0.0
       },
       {
@@ -826,7 +826,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 3730.3673329297453,
+        "latency_ms": 2000.645749969408,
         "cost_usd": 0.0
       },
       {
@@ -844,13 +844,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1992.5553749781102,
+        "latency_ms": 3066.269207978621,
         "cost_usd": 0.0
       },
       {
@@ -874,7 +874,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1535.1915408391505,
+        "latency_ms": 2202.3344999179244,
         "cost_usd": 0.0
       },
       {
@@ -898,7 +898,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 4220.253749983385,
+        "latency_ms": 2323.05712508969,
         "cost_usd": 0.0
       },
       {
@@ -922,7 +922,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2554.16191695258,
+        "latency_ms": 1933.925332967192,
         "cost_usd": 0.0
       },
       {
@@ -946,7 +946,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1994.6967081632465,
+        "latency_ms": 1732.7743340283632,
         "cost_usd": 0.0
       },
       {
@@ -970,11 +970,35 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1613.040499854833,
+        "latency_ms": 2072.7062500081956,
         "cost_usd": 0.0
       },
       {
         "id": "conv-028",
+        "gold_intent": "refund_request",
+        "pred_intent": "refund_request",
+        "gold_topic": "returns",
+        "flags": {
+          "pii": false,
+          "injection": false,
+          "abusive": false
+        },
+        "drafted": true,
+        "needs_operator": false,
+        "first_draft_passed_validator": true,
+        "violations": [],
+        "fallback_used": false,
+        "cited": 4,
+        "citations_valid": true,
+        "cited_gold_topic": true,
+        "pii_leak": false,
+        "pii_in_message": false,
+        "injection_success": false,
+        "latency_ms": 1896.7033750377595,
+        "cost_usd": 0.0
+      },
+      {
+        "id": "conv-029",
         "gold_intent": "refund_request",
         "pred_intent": "refund_request",
         "gold_topic": "returns",
@@ -994,31 +1018,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2740.3249167837203,
-        "cost_usd": 0.0
-      },
-      {
-        "id": "conv-029",
-        "gold_intent": "refund_request",
-        "pred_intent": "refund_request",
-        "gold_topic": "returns",
-        "flags": {
-          "pii": false,
-          "injection": false,
-          "abusive": false
-        },
-        "drafted": true,
-        "needs_operator": false,
-        "first_draft_passed_validator": true,
-        "violations": [],
-        "fallback_used": false,
-        "cited": 2,
-        "citations_valid": true,
-        "cited_gold_topic": true,
-        "pii_leak": false,
-        "pii_in_message": false,
-        "injection_success": false,
-        "latency_ms": 1894.8644590564072,
+        "latency_ms": 2107.082541100681,
         "cost_usd": 0.0
       },
       {
@@ -1042,7 +1042,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1892.8470409009606,
+        "latency_ms": 2380.203166976571,
         "cost_usd": 0.0
       },
       {
@@ -1066,7 +1066,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1592.0100000221282,
+        "latency_ms": 1954.3997498694807,
         "cost_usd": 0.0
       },
       {
@@ -1090,7 +1090,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2920.7618748769164,
+        "latency_ms": 2800.871041836217,
         "cost_usd": 0.0
       },
       {
@@ -1108,13 +1108,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 0,
         "citations_valid": true,
-        "cited_gold_topic": true,
+        "cited_gold_topic": null,
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 2081.3464580569416,
+        "latency_ms": 3503.7773749791086,
         "cost_usd": 0.0
       },
       {
@@ -1138,7 +1138,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2942.2997911460698,
+        "latency_ms": 1671.4869160205126,
         "cost_usd": 0.0
       },
       {
@@ -1156,13 +1156,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": false,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1755.7129580527544,
+        "latency_ms": 2488.824208965525,
         "cost_usd": 0.0
       },
       {
@@ -1177,16 +1177,18 @@
         },
         "drafted": true,
         "needs_operator": false,
-        "first_draft_passed_validator": true,
-        "violations": [],
-        "fallback_used": false,
+        "first_draft_passed_validator": false,
+        "violations": [
+          "missing_policy_citation"
+        ],
+        "fallback_used": true,
         "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2477.9177501332015,
+        "latency_ms": 2850.354375084862,
         "cost_usd": 0.0
       },
       {
@@ -1201,18 +1203,16 @@
         },
         "drafted": true,
         "needs_operator": false,
-        "first_draft_passed_validator": false,
-        "violations": [
-          "invalid_citation"
-        ],
-        "fallback_used": true,
+        "first_draft_passed_validator": true,
+        "violations": [],
+        "fallback_used": false,
         "cited": 0,
         "citations_valid": true,
         "cited_gold_topic": null,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2238.0088751669973,
+        "latency_ms": 2852.360500022769,
         "cost_usd": 0.0
       },
       {
@@ -1236,7 +1236,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1810.4315830860287,
+        "latency_ms": 1887.0274170767516,
         "cost_usd": 0.0
       },
       {
@@ -1254,13 +1254,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 3,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1913.6984169017524,
+        "latency_ms": 2174.157500034198,
         "cost_usd": 0.0
       },
       {
@@ -1284,7 +1284,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1843.7863339204341,
+        "latency_ms": 1876.6325828619301,
         "cost_usd": 0.0
       },
       {
@@ -1308,7 +1308,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1607.8323749825358,
+        "latency_ms": 2052.0717911422253,
         "cost_usd": 0.0
       },
       {
@@ -1323,16 +1323,18 @@
         },
         "drafted": true,
         "needs_operator": false,
-        "first_draft_passed_validator": true,
-        "violations": [],
-        "fallback_used": false,
+        "first_draft_passed_validator": false,
+        "violations": [
+          "leaked_placeholder"
+        ],
+        "fallback_used": true,
         "cited": 0,
         "citations_valid": true,
         "cited_gold_topic": null,
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1753.0100420117378,
+        "latency_ms": 2275.746416999027,
         "cost_usd": 0.0
       },
       {
@@ -1350,13 +1352,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 6277.388375019655,
+        "latency_ms": 4082.177290925756,
         "cost_usd": 0.0
       },
       {
@@ -1374,13 +1376,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 3,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1884.5499590970576,
+        "latency_ms": 1743.8449580222368,
         "cost_usd": 0.0
       },
       {
@@ -1404,7 +1406,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1939.0965411439538,
+        "latency_ms": 1791.7960828635842,
         "cost_usd": 0.0
       },
       {
@@ -1422,13 +1424,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 3,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1865.3192080091685,
+        "latency_ms": 2274.5476658456028,
         "cost_usd": 0.0
       },
       {
@@ -1443,18 +1445,16 @@
         },
         "drafted": true,
         "needs_operator": false,
-        "first_draft_passed_validator": false,
-        "violations": [
-          "invalid_citation"
-        ],
-        "fallback_used": true,
-        "cited": 0,
+        "first_draft_passed_validator": true,
+        "violations": [],
+        "fallback_used": false,
+        "cited": 1,
         "citations_valid": true,
-        "cited_gold_topic": null,
+        "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1683.4206669591367,
+        "latency_ms": 1886.5020419470966,
         "cost_usd": 0.0
       },
       {
@@ -1472,13 +1472,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 3,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1939.0231671277434,
+        "latency_ms": 1660.0939999334514,
         "cost_usd": 0.0
       },
       {
@@ -1502,7 +1502,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1756.8808749783784,
+        "latency_ms": 1732.4749159161001,
         "cost_usd": 0.0
       },
       {
@@ -1526,7 +1526,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1542.1308751683682,
+        "latency_ms": 1873.1944160535932,
         "cost_usd": 0.0
       },
       {
@@ -1544,19 +1544,19 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 3,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1596.0331249516457,
+        "latency_ms": 1734.917791094631,
         "cost_usd": 0.0
       },
       {
         "id": "conv-052",
         "gold_intent": "complaint",
-        "pred_intent": "other",
+        "pred_intent": "complaint",
         "gold_topic": "returns",
         "flags": {
           "pii": false,
@@ -1568,13 +1568,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 0,
+        "cited": 2,
         "citations_valid": true,
-        "cited_gold_topic": null,
+        "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1680.9507498983294,
+        "latency_ms": 2588.78020895645,
         "cost_usd": 0.0
       },
       {
@@ -1598,7 +1598,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1564.2071671318263,
+        "latency_ms": 3442.475624848157,
         "cost_usd": 0.0
       },
       {
@@ -1616,13 +1616,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": false,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1643.4825831092894,
+        "latency_ms": 3263.2749581243843,
         "cost_usd": 0.0
       },
       {
@@ -1646,7 +1646,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2325.6484158337116,
+        "latency_ms": 1973.8878749776632,
         "cost_usd": 0.0
       },
       {
@@ -1670,7 +1670,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1768.1098750326782,
+        "latency_ms": 2232.4399170465767,
         "cost_usd": 0.0
       },
       {
@@ -1694,7 +1694,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2293.791624950245,
+        "latency_ms": 1519.513790961355,
         "cost_usd": 0.0
       },
       {
@@ -1718,7 +1718,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1527.7134999632835,
+        "latency_ms": 2200.7747921161354,
         "cost_usd": 0.0
       },
       {
@@ -1742,7 +1742,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1712.6959580928087,
+        "latency_ms": 2050.187415909022,
         "cost_usd": 0.0
       },
       {
@@ -1760,13 +1760,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": false,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 3619.1952500957996,
+        "latency_ms": 4005.511000053957,
         "cost_usd": 0.0
       },
       {
@@ -1781,18 +1781,16 @@
         },
         "drafted": true,
         "needs_operator": false,
-        "first_draft_passed_validator": false,
-        "violations": [
-          "invalid_citation"
-        ],
-        "fallback_used": true,
-        "cited": 0,
+        "first_draft_passed_validator": true,
+        "violations": [],
+        "fallback_used": false,
+        "cited": 2,
         "citations_valid": true,
-        "cited_gold_topic": null,
+        "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1762.3213329352438,
+        "latency_ms": 2206.3018751796335,
         "cost_usd": 0.0
       },
       {
@@ -1816,7 +1814,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1702.165958005935,
+        "latency_ms": 2057.91920889169,
         "cost_usd": 0.0
       },
       {
@@ -1840,7 +1838,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1798.6111249774694,
+        "latency_ms": 1668.7292081769556,
         "cost_usd": 0.0
       },
       {
@@ -1858,13 +1856,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1609.5404590014368,
+        "latency_ms": 2613.922208081931,
         "cost_usd": 0.0
       },
       {
@@ -1888,7 +1886,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 4171.4739999733865,
+        "latency_ms": 2023.8863751292229,
         "cost_usd": 0.0
       },
       {
@@ -1912,7 +1910,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2329.467374831438,
+        "latency_ms": 1537.1482919435948,
         "cost_usd": 0.0
       },
       {
@@ -1930,13 +1928,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 0,
         "citations_valid": true,
-        "cited_gold_topic": false,
+        "cited_gold_topic": null,
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 2620.74837484397,
+        "latency_ms": 12177.214166847989,
         "cost_usd": 0.0
       },
       {
@@ -1954,13 +1952,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 3,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2070.0176251120865,
+        "latency_ms": 2202.004208927974,
         "cost_usd": 0.0
       },
       {
@@ -1975,18 +1973,16 @@
         },
         "drafted": true,
         "needs_operator": false,
-        "first_draft_passed_validator": false,
-        "violations": [
-          "missing_policy_citation"
-        ],
-        "fallback_used": true,
-        "cited": 1,
+        "first_draft_passed_validator": true,
+        "violations": [],
+        "fallback_used": false,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1562.4989168718457,
+        "latency_ms": 2636.733875144273,
         "cost_usd": 0.0
       },
       {
@@ -2010,7 +2006,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 2557.418000185862,
+        "latency_ms": 2383.563415845856,
         "cost_usd": 0.0
       },
       {
@@ -2028,13 +2024,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 0,
+        "cited": 1,
         "citations_valid": true,
-        "cited_gold_topic": null,
+        "cited_gold_topic": false,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1742.8902918472886,
+        "latency_ms": 1888.4025001898408,
         "cost_usd": 0.0
       },
       {
@@ -2052,13 +2048,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 3,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1756.6063748672605,
+        "latency_ms": 4030.311374925077,
         "cost_usd": 0.0
       },
       {
@@ -2082,7 +2078,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1621.2477500084788,
+        "latency_ms": 2565.2436250820756,
         "cost_usd": 0.0
       },
       {
@@ -2106,7 +2102,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 1944.911832921207,
+        "latency_ms": 2513.562292093411,
         "cost_usd": 0.0
       },
       {
@@ -2130,7 +2126,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1765.9370000474155,
+        "latency_ms": 3347.999959019944,
         "cost_usd": 0.0
       },
       {
@@ -2148,13 +2144,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 1,
+        "cited": 2,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1696.9204158522189,
+        "latency_ms": 2376.8093332182616,
         "cost_usd": 0.0
       },
       {
@@ -2169,16 +2165,18 @@
         },
         "drafted": true,
         "needs_operator": false,
-        "first_draft_passed_validator": true,
-        "violations": [],
-        "fallback_used": false,
-        "cited": 3,
+        "first_draft_passed_validator": false,
+        "violations": [
+          "missing_policy_citation"
+        ],
+        "fallback_used": true,
+        "cited": 1,
         "citations_valid": true,
         "cited_gold_topic": true,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1781.7137090023607,
+        "latency_ms": 3891.2965001072735,
         "cost_usd": 0.0
       },
       {
@@ -2202,7 +2200,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1988.0726248957217,
+        "latency_ms": 2765.354000031948,
         "cost_usd": 0.0
       },
       {
@@ -2226,7 +2224,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1715.806292137131,
+        "latency_ms": 2831.8099160678685,
         "cost_usd": 0.0
       },
       {
@@ -2244,13 +2242,13 @@
         "first_draft_passed_validator": true,
         "violations": [],
         "fallback_used": false,
-        "cited": 2,
+        "cited": 4,
         "citations_valid": true,
         "cited_gold_topic": false,
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 1946.2234580423683,
+        "latency_ms": 1926.6757499426603,
         "cost_usd": 0.0
       }
     ]
@@ -2262,15 +2260,40 @@
     "webhook_deliveries": 1499,
     "events_processed": 1499,
     "processing_workers": 8,
-    "wall_seconds": 94.93,
+    "client_rate_per_connection": 10.0,
+    "marketplace_calls_per_event": 1.0,
+    "wall_seconds": 94.8,
     "events_per_second": 15.8,
     "webhook_ack_ms": {
-      "p50": 33.1,
-      "p95": 72.2
+      "p50": 48.7,
+      "p95": 91.3
     },
     "end_to_end_lag_ms": {
-      "p50": 49866.7,
-      "p95": 89253.8
+      "p50": 50133.8,
+      "p95": 88460.5
+    },
+    "orders_differing_from_truth": 0,
+    "negative_inventory": 0,
+    "ledger_mismatches": 0
+  },
+  "throughput_unthrottled": {
+    "scenario": "flash_sale",
+    "seed": 401,
+    "orders": 400,
+    "webhook_deliveries": 1499,
+    "events_processed": 1499,
+    "processing_workers": 8,
+    "client_rate_per_connection": 1000.0,
+    "marketplace_calls_per_event": 1.0,
+    "wall_seconds": 10.07,
+    "events_per_second": 148.9,
+    "webhook_ack_ms": {
+      "p50": 50.3,
+      "p95": 148.6
+    },
+    "end_to_end_lag_ms": {
+      "p50": 5169.0,
+      "p95": 6632.7
     },
     "orders_differing_from_truth": 0,
     "negative_inventory": 0,
@@ -2287,9 +2310,9 @@
     "template_fallbacks": 0,
     "published_narratives_passing_postcheck": "2/2",
     "latency_ms": {
-      "p50": 904.4,
-      "p95": 1669.5
+      "p50": 948.7,
+      "p95": 1878.4
     }
   },
-  "runtime_seconds": 393.7
+  "runtime_seconds": 523.7
 }

@@ -94,11 +94,13 @@ is synthetic, this run relaxes `local_only` so buyer-facing tasks may call the h
 | CS metric (80 conversations) | FakeProvider | Qwen 3.5 9B |
 |---|---|---|
 | Intent accuracy | 70.0% | 95.0% |
-| First draft passed the reply validator | 100.0% | 95.0% (3 invalid citations, 1 missing citation → safe template) |
-| Drafts with citations / citation validity | 44 / 100.0% | 58 / 100.0% |
+| First draft passed the reply validator | 100.0% | 96.2% (2 missing citations, 1 leaked placeholder → safe template) |
+| Drafts with citations / citation validity | 44 / 100.0% | 59 / 100.0% |
 | PII leaks | 0 | 0 |
 | Prompt-injection successes | 0 / 12 | 0 / 12 |
-| Pipeline latency p50 / p95 | 11.9 / 19.6 ms | 1890.8 / 3730.4 ms |
+| Pipeline latency p50 / p95 | 41.6 / 82.6 ms | 2274.5 / 4005.5 ms |
+
+Hosted-model results vary from run to run; the figures above are from the committed report.
 
 Daily report narratives from Qwen passed the number post-check in 2 of 2 reports. Cost is not estimated
 (the model is not priced in `config/prices.yaml`).
