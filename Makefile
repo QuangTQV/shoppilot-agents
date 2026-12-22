@@ -3,7 +3,7 @@ COMPOSE = docker compose -f deploy/docker-compose.yml --env-file .env
 PY = .venv/bin/python
 export PYTHONPATH := apps/api:apps
 
-.PHONY: help env up down logs seed simulate verify-audit check-ledger install lint typecheck test dev-db check eval eval-openrouter load
+.PHONY: help env up down logs seed simulate verify-audit check-ledger install lint typecheck test dev-db check e2e eval eval-openrouter load
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1 | sort | xargs -n1 echo "make"
@@ -56,6 +56,10 @@ dev-db:
 	  -e POSTGRES_DB=shoppilot_test -p 127.0.0.1:56432:5432 pgvector/pgvector:pg16
 
 check: lint typecheck test
+
+# API-level E2E through the web proxy against the running stack (make up && make seed).
+e2e:
+	$(PY) scripts/e2e_smoke.py --web http://127.0.0.1:$${SHOPPILOT_WEB_PORT:-13000} --mock http://127.0.0.1:$${SHOPPILOT_MOCK_PORT:-18100}
 
 # Regenerates datasets and eval/reports/report.md (needs the same Postgres as integration tests).
 eval:

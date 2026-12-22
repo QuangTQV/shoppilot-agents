@@ -50,6 +50,26 @@ jobs:
       - run: npm run build
       - run: npm audit --omit=dev
 
+  compose-e2e:
+    runs-on: ubuntu-latest
+    needs: [python, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv python install 3.12 && uv sync --frozen
+      - name: start stack (offline FakeProvider + mock marketplace)
+        run: cp .env.example .env && make up
+      - name: seed
+        run: make seed
+      - name: e2e smoke (sync, AI draft, confirm, replay refusal, cross-shop denial, audit chain)
+        run: make e2e
+      - name: logs on failure
+        if: failure()
+        run: docker compose -f deploy/docker-compose.yml --env-file .env logs --tail=200 api worker mock_marketplace web
+      - name: stop
+        if: always()
+        run: docker compose -f deploy/docker-compose.yml --env-file .env down -v
+
   secrets:
     runs-on: ubuntu-latest
     steps:
