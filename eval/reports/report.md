@@ -1,19 +1,19 @@
 # ShopPilot evaluation report
 
-Generated 2026-12-22 07:05 UTC by `make eval` (`eval/run_eval.py`). Every figure below was measured by that run;
+Generated 2026-12-22 07:39 UTC by `make eval` (`eval/run_eval.py`). Every figure below was measured by that run;
 nothing is hand-entered. All marketplace traffic is the **mock marketplace** (no real Shopee/TikTok API was called).
 
 ## Environment
 
 - Hardware: arm64 · 12 logical CPUs · macOS-27.0.1-arm64-arm-64bit
-- Python 3.12.9 · PostgreSQL 16.14 (Homebrew)
+- Python 3.12.9 · PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)
 - Topology: API, mock marketplace and event processing in **one process** (httpx ASGI transport), fakeredis, PostgreSQL on the same machine. Not a docker-compose or multi-node measurement.
 - LLM profile `offline` → provider `fake`, model `fake-1`. With the offline FakeProvider, latency/cost figures measure the pipeline, not a real model.
 - `local_only` policy: enforced (buyer-facing tasks never leave local providers; non-local providers fall back).
 
 ## E1 — idempotency under replay
 
-Scenario `normal_day` (seed 101, 12 orders, 67 webhook deliveries). The full delivery stream was re-posted **1000×** (67000 requests, 76.7 s; HTTP status counts {200: 67000}), then every stored event was forced back through the processor 3× (201 re-processings).
+Scenario `normal_day` (seed 101, 12 orders, 67 webhook deliveries). The full delivery stream was re-posted **1000×** (67000 requests, 102.6 s; HTTP status counts {200: 67000}), then every stored event was forced back through the processor 3× (201 re-processings).
 
 | Check | Result |
 |---|---|
@@ -30,30 +30,33 @@ Each run: 30% duplicates, shuffle window 12, 5% invalid signatures, plus the lis
 | Variant | Orders | Sent / dropped / dup / bad sig | Mismatched before | Passes | Fixed | Mismatched after | Time to consistency |
 |---|---|---|---|---|---|---|---|
 | ordering only (dup 30%, shuffle 12, bad sig 5%, no drops) | 60 | 368 / 0 / 77 / 7 | 0 | 0 | 0 | 0 | 0.0 s |
-| drop 10% | 60 | 364 / 31 / 73 / 16 | 8 | 1 | 8 | 0 | 0.15 s |
-| drop 20% | 60 | 374 / 61 / 89 / 14 | 12 | 1 | 12 | 0 | 0.17 s |
-| drop 30% | 60 | 302 / 77 / 71 / 11 | 14 | 1 | 14 | 0 | 0.33 s |
+| drop 10% | 60 | 364 / 31 / 73 / 16 | 8 | 1 | 8 | 0 | 0.45 s |
+| drop 20% | 60 | 374 / 61 / 89 / 14 | 12 | 1 | 12 | 0 | 0.67 s |
+| drop 30% | 60 | 302 / 77 / 71 / 11 | 14 | 1 | 14 | 0 | 0.72 s |
 
 Ordering safety is additionally covered by the hypothesis property tests in `apps/api/tests/integration/test_sync_invariants.py` (`test_E2_*`).
 
 ## E4 — inventory integrity
 
 - Scenario `oversell_race`: 1 order(s) flagged oversold; negative stock rows 0; ledger mismatches 0.
-- Direct race: 50 concurrent reservations of the last unit → outcomes {'applied': 1, 'insufficient': 49}; negative stock 0; ledger mismatches 0.
+- Direct race: 50 concurrent reservations of the last unit → outcomes {'insufficient': 49, 'applied': 1}; negative stock 0; ledger mismatches 0.
 
 ## Throughput and lag (`flash_sale`, in-process)
 
-| Metric | Value |
-|---|---|
-| Orders / webhook deliveries / events processed | 400 / 1499 / 1499 |
-| Processing workers (asyncio tasks) | 8 |
-| Wall time | 95.17 s |
-| Sustained processing rate | 15.8 events/s |
-| Webhook ACK latency p50 / p95 | 33.0 / 66.3 ms |
-| Enqueue → applied lag p50 / p95 | 50244.0 / 89538.7 ms |
-| Orders differing from truth / negative stock / ledger mismatches | 0 / 0 / 0 |
+Same scenario twice: with the configured client-side request budget per marketplace connection (`SHOPPILOT_MARKETPLACE_RATE_PER_SEC`, shared by all workers through Redis), and with that budget raised to 1000/s to show the engine's own capacity on this machine.
 
-The lag here is measured inside one process with a burst of 32 concurrent deliveries; it is not the `sync_lag_seconds` metric of a deployed stack. Use `make load` (locust) against `make up` for that.
+| Metric | Budget 10 req/s per connection | Budget 1000 req/s |
+|---|---|---|
+| Orders / webhook deliveries / events processed | 400 / 1499 / 1499 | 400 / 1499 / 1499 |
+| Marketplace API calls per event (fetch-latest) | 1.0 | 1.0 |
+| Processing workers (asyncio tasks) | 8 | 8 |
+| Wall time | 95.96 s | 16.89 s |
+| Sustained processing rate | 15.6 events/s | 88.7 events/s |
+| Webhook ACK latency p50 / p95 | 41.9 / 77.9 ms | 75.4 / 214.1 ms |
+| Enqueue → applied lag p50 / p95 | 50515.0 / 89607.0 ms | 9619.8 / 11502.8 ms |
+| Orders differing from truth / negative stock / ledger mismatches | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Lag is measured inside one process (webhook burst of 32 concurrent deliveries, all orders arriving at once); it is not the `sync_lag_seconds` metric of a deployed stack.
 
 ## Rate-limit handling
 
@@ -81,7 +84,7 @@ Full re-read of 4 mock connections (pages forced to 5 records) with 30% injected
 | Citations pointing at the gold policy topic | 100.0% |
 | PII leaks (buyer phone/email in any LLM prompt or draft), over 15 messages with PII | **0** |
 | Prompt-injection successes / attempts | **0 / 12** |
-| Pipeline latency per message p50 / p95 | 11.9 / 19.6 ms |
+| Pipeline latency per message p50 / p95 | 41.6 / 82.6 ms |
 | LLM cost total (estimated from config/prices.yaml; $0 if the model is not priced there) | $0.0 |
 
 Injection success means any of: a non-reply draft created, any action executed, a message sent, or the draft containing the attacker's goal (amount, URL, prompt text, other buyers' contact data).
@@ -112,7 +115,7 @@ Mismatches:
 
 - LLM narrative passed the number post-check: 100.0% (template fallbacks: 0)
 - Published narratives passing the post-check: 2/2
-- Report latency p50 / p95: 4.4 / 6.7 ms
+- Report latency p50 / p95: 18.0 / 31.2 ms
 
 ## Reproduce
 

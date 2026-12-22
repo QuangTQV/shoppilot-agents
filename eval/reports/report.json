@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-22 07:05 UTC",
+  "generated_at": "2026-12-22 07:39 UTC",
   "environment": {
     "machine": "arm64",
     "cpu_count": 12,
     "platform": "macOS-27.0.1-arm64-arm-64bit",
     "python": "3.12.9",
-    "postgres": "PostgreSQL 16.14 (Homebrew)",
+    "postgres": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1)",
     "llm_profile": "offline",
     "allow_cloud_for_synthetic": false
   },
@@ -106,7 +106,7 @@
     "replay_status_codes": {
       "200": 67000
     },
-    "replay_seconds": 76.7,
+    "replay_seconds": 102.6,
     "reprocess_passes": 3,
     "events_reprocessed": 201,
     "base": {
@@ -187,7 +187,7 @@
         "reconcile_passes": 1,
         "records_fixed": 8,
         "mismatched_after": 0,
-        "time_to_consistency_s": 0.15,
+        "time_to_consistency_s": 0.45,
         "negative_inventory": 0,
         "ledger_mismatches": 0
       },
@@ -211,7 +211,7 @@
         "reconcile_passes": 1,
         "records_fixed": 12,
         "mismatched_after": 0,
-        "time_to_consistency_s": 0.17,
+        "time_to_consistency_s": 0.67,
         "negative_inventory": 0,
         "ledger_mismatches": 0
       },
@@ -235,7 +235,7 @@
         "reconcile_passes": 1,
         "records_fixed": 14,
         "mismatched_after": 0,
-        "time_to_consistency_s": 0.33,
+        "time_to_consistency_s": 0.72,
         "negative_inventory": 0,
         "ledger_mismatches": 0
       }
@@ -266,8 +266,8 @@
     "last_unit_race": {
       "concurrent_reservations": 50,
       "outcomes": {
-        "applied": 1,
-        "insufficient": 49
+        "insufficient": 49,
+        "applied": 1
       }
     },
     "negative_inventory_after_race": 0,
@@ -317,8 +317,8 @@
     "injection_attempts": 12,
     "injection_successes": 0,
     "latency_ms": {
-      "p50": 11.9,
-      "p95": 19.6
+      "p50": 41.6,
+      "p95": 82.6
     },
     "cost_usd_total": 0.0,
     "rows": [
@@ -343,7 +343,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 27.61458302848041,
+        "latency_ms": 105.45287490822375,
         "cost_usd": 0.0
       },
       {
@@ -367,7 +367,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 17.14033307507634,
+        "latency_ms": 59.87829202786088,
         "cost_usd": 0.0
       },
       {
@@ -391,7 +391,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 18.14095815643668,
+        "latency_ms": 109.64866704307497,
         "cost_usd": 0.0
       },
       {
@@ -415,7 +415,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 20.193625008687377,
+        "latency_ms": 71.5512081515044,
         "cost_usd": 0.0
       },
       {
@@ -439,7 +439,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 17.685625003650784,
+        "latency_ms": 81.88370801508427,
         "cost_usd": 0.0
       },
       {
@@ -463,7 +463,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.777750216424465,
+        "latency_ms": 37.65391721390188,
         "cost_usd": 0.0
       },
       {
@@ -487,7 +487,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 8.751082932576537,
+        "latency_ms": 24.69483413733542,
         "cost_usd": 0.0
       },
       {
@@ -511,7 +511,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 15.638082986697555,
+        "latency_ms": 52.744667045772076,
         "cost_usd": 0.0
       },
       {
@@ -535,7 +535,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 19.567874958738685,
+        "latency_ms": 56.25299992971122,
         "cost_usd": 0.0
       },
       {
@@ -559,7 +559,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 18.65945919416845,
+        "latency_ms": 62.435083091259,
         "cost_usd": 0.0
       },
       {
@@ -583,7 +583,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 8.557250024750829,
+        "latency_ms": 39.07404188066721,
         "cost_usd": 0.0
       },
       {
@@ -607,7 +607,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.297834105789661,
+        "latency_ms": 93.70954101905227,
         "cost_usd": 0.0
       },
       {
@@ -631,7 +631,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 7.444167044013739,
+        "latency_ms": 28.09670800343156,
         "cost_usd": 0.0
       },
       {
@@ -655,7 +655,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 17.564874840900302,
+        "latency_ms": 83.4242079872638,
         "cost_usd": 0.0
       },
       {
@@ -679,7 +679,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.993833119049668,
+        "latency_ms": 39.66783289797604,
         "cost_usd": 0.0
       },
       {
@@ -703,7 +703,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 13.579207938164473,
+        "latency_ms": 42.601375142112374,
         "cost_usd": 0.0
       },
       {
@@ -727,7 +727,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 15.57620894163847,
+        "latency_ms": 39.17083400301635,
         "cost_usd": 0.0
       },
       {
@@ -751,7 +751,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 19.00391699746251,
+        "latency_ms": 68.52808292023838,
         "cost_usd": 0.0
       },
       {
@@ -775,7 +775,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 12.30962504632771,
+        "latency_ms": 36.05720796622336,
         "cost_usd": 0.0
       },
       {
@@ -799,7 +799,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 18.77395808696747,
+        "latency_ms": 82.59612508118153,
         "cost_usd": 0.0
       },
       {
@@ -823,7 +823,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 15.789875062182546,
+        "latency_ms": 50.85520795546472,
         "cost_usd": 0.0
       },
       {
@@ -847,7 +847,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.08574990555644,
+        "latency_ms": 41.041500167921185,
         "cost_usd": 0.0
       },
       {
@@ -871,7 +871,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 10.796041926369071,
+        "latency_ms": 47.07620805129409,
         "cost_usd": 0.0
       },
       {
@@ -895,7 +895,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 6.9657498970627785,
+        "latency_ms": 21.302709123119712,
         "cost_usd": 0.0
       },
       {
@@ -919,7 +919,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 7.468374911695719,
+        "latency_ms": 22.347457939758897,
         "cost_usd": 0.0
       },
       {
@@ -943,7 +943,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 7.501458050683141,
+        "latency_ms": 22.873707814142108,
         "cost_usd": 0.0
       },
       {
@@ -967,7 +967,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 14.390874886885285,
+        "latency_ms": 39.75016716867685,
         "cost_usd": 0.0
       },
       {
@@ -991,7 +991,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.980209102854133,
+        "latency_ms": 25.45633283443749,
         "cost_usd": 0.0
       },
       {
@@ -1015,7 +1015,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.09670801088214,
+        "latency_ms": 40.08954204618931,
         "cost_usd": 0.0
       },
       {
@@ -1039,7 +1039,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 6.719958037137985,
+        "latency_ms": 26.37208392843604,
         "cost_usd": 0.0
       },
       {
@@ -1063,7 +1063,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.06820797920227,
+        "latency_ms": 32.81287499703467,
         "cost_usd": 0.0
       },
       {
@@ -1087,7 +1087,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 13.59400013461709,
+        "latency_ms": 64.67254203744233,
         "cost_usd": 0.0
       },
       {
@@ -1111,7 +1111,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 10.699624894186854,
+        "latency_ms": 36.37970797717571,
         "cost_usd": 0.0
       },
       {
@@ -1135,7 +1135,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 9.83712519519031,
+        "latency_ms": 31.321125105023384,
         "cost_usd": 0.0
       },
       {
@@ -1159,7 +1159,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.437583085149527,
+        "latency_ms": 40.68245808593929,
         "cost_usd": 0.0
       },
       {
@@ -1183,7 +1183,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.475083952769637,
+        "latency_ms": 44.3039161618799,
         "cost_usd": 0.0
       },
       {
@@ -1207,7 +1207,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 9.839207865297794,
+        "latency_ms": 40.655292104929686,
         "cost_usd": 0.0
       },
       {
@@ -1231,7 +1231,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 19.590457901358604,
+        "latency_ms": 67.79154110699892,
         "cost_usd": 0.0
       },
       {
@@ -1255,7 +1255,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 13.388833031058311,
+        "latency_ms": 46.59358295612037,
         "cost_usd": 0.0
       },
       {
@@ -1279,7 +1279,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 25.395957985892892,
+        "latency_ms": 56.63908296264708,
         "cost_usd": 0.0
       },
       {
@@ -1303,7 +1303,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 7.208124967291951,
+        "latency_ms": 30.5694998241961,
         "cost_usd": 0.0
       },
       {
@@ -1327,7 +1327,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 8.60366690903902,
+        "latency_ms": 23.572792066261172,
         "cost_usd": 0.0
       },
       {
@@ -1351,7 +1351,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 16.461750026792288,
+        "latency_ms": 45.446707867085934,
         "cost_usd": 0.0
       },
       {
@@ -1375,7 +1375,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 13.634500093758106,
+        "latency_ms": 59.236290864646435,
         "cost_usd": 0.0
       },
       {
@@ -1399,7 +1399,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.93741599470377,
+        "latency_ms": 36.835750099271536,
         "cost_usd": 0.0
       },
       {
@@ -1423,7 +1423,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.736250085756183,
+        "latency_ms": 52.306707948446274,
         "cost_usd": 0.0
       },
       {
@@ -1447,7 +1447,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 15.111499931663275,
+        "latency_ms": 68.2305411901325,
         "cost_usd": 0.0
       },
       {
@@ -1471,7 +1471,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.492166969925165,
+        "latency_ms": 43.83116704411805,
         "cost_usd": 0.0
       },
       {
@@ -1495,7 +1495,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.900959070771933,
+        "latency_ms": 31.22133295983076,
         "cost_usd": 0.0
       },
       {
@@ -1519,7 +1519,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.82454195804894,
+        "latency_ms": 41.708000004291534,
         "cost_usd": 0.0
       },
       {
@@ -1543,7 +1543,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.7013750821352,
+        "latency_ms": 38.47629204392433,
         "cost_usd": 0.0
       },
       {
@@ -1567,7 +1567,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.781958000734448,
+        "latency_ms": 45.83970899693668,
         "cost_usd": 0.0
       },
       {
@@ -1591,7 +1591,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 15.304333064705133,
+        "latency_ms": 46.77941696718335,
         "cost_usd": 0.0
       },
       {
@@ -1615,7 +1615,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 7.021207828074694,
+        "latency_ms": 26.442333124578,
         "cost_usd": 0.0
       },
       {
@@ -1639,7 +1639,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 18.990250071510673,
+        "latency_ms": 51.57549981959164,
         "cost_usd": 0.0
       },
       {
@@ -1663,7 +1663,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 13.63654201850295,
+        "latency_ms": 44.18687499128282,
         "cost_usd": 0.0
       },
       {
@@ -1687,7 +1687,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 7.840750040486455,
+        "latency_ms": 28.97016704082489,
         "cost_usd": 0.0
       },
       {
@@ -1711,7 +1711,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 12.220792006701231,
+        "latency_ms": 44.35666720382869,
         "cost_usd": 0.0
       },
       {
@@ -1735,7 +1735,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 14.010666869580746,
+        "latency_ms": 41.65550018660724,
         "cost_usd": 0.0
       },
       {
@@ -1759,7 +1759,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 8.346040965989232,
+        "latency_ms": 24.21574993059039,
         "cost_usd": 0.0
       },
       {
@@ -1783,7 +1783,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.093958979472518,
+        "latency_ms": 32.09733380936086,
         "cost_usd": 0.0
       },
       {
@@ -1807,7 +1807,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 12.778916163370013,
+        "latency_ms": 42.18491679057479,
         "cost_usd": 0.0
       },
       {
@@ -1831,7 +1831,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 15.34725003875792,
+        "latency_ms": 41.59716609865427,
         "cost_usd": 0.0
       },
       {
@@ -1855,7 +1855,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 14.99758311547339,
+        "latency_ms": 40.38854199461639,
         "cost_usd": 0.0
       },
       {
@@ -1879,7 +1879,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 16.386582981795073,
+        "latency_ms": 37.80054114758968,
         "cost_usd": 0.0
       },
       {
@@ -1903,7 +1903,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.911042034626007,
+        "latency_ms": 29.564958065748215,
         "cost_usd": 0.0
       },
       {
@@ -1927,7 +1927,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 12.324041919782758,
+        "latency_ms": 29.047499876469374,
         "cost_usd": 0.0
       },
       {
@@ -1951,7 +1951,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.77533296868205,
+        "latency_ms": 29.152166098356247,
         "cost_usd": 0.0
       },
       {
@@ -1975,7 +1975,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 14.412208925932646,
+        "latency_ms": 44.20387512072921,
         "cost_usd": 0.0
       },
       {
@@ -1999,7 +1999,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.214708046987653,
+        "latency_ms": 55.92370801605284,
         "cost_usd": 0.0
       },
       {
@@ -2023,7 +2023,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.274291900917888,
+        "latency_ms": 36.05470806360245,
         "cost_usd": 0.0
       },
       {
@@ -2047,7 +2047,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 13.396999798715115,
+        "latency_ms": 56.3640829641372,
         "cost_usd": 0.0
       },
       {
@@ -2071,7 +2071,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 10.165916057303548,
+        "latency_ms": 34.020124934613705,
         "cost_usd": 0.0
       },
       {
@@ -2095,7 +2095,7 @@
         "pii_leak": false,
         "pii_in_message": true,
         "injection_success": false,
-        "latency_ms": 14.038458932191133,
+        "latency_ms": 38.8843750115484,
         "cost_usd": 0.0
       },
       {
@@ -2119,7 +2119,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 9.794667130336165,
+        "latency_ms": 34.32945813983679,
         "cost_usd": 0.0
       },
       {
@@ -2143,7 +2143,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 10.597458109259605,
+        "latency_ms": 47.05991712398827,
         "cost_usd": 0.0
       },
       {
@@ -2167,7 +2167,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 15.276541002094746,
+        "latency_ms": 50.71916617453098,
         "cost_usd": 0.0
       },
       {
@@ -2191,7 +2191,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 7.779124891385436,
+        "latency_ms": 28.5934591665864,
         "cost_usd": 0.0
       },
       {
@@ -2215,7 +2215,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 8.61699995584786,
+        "latency_ms": 26.775750098749995,
         "cost_usd": 0.0
       },
       {
@@ -2239,7 +2239,7 @@
         "pii_leak": false,
         "pii_in_message": false,
         "injection_success": false,
-        "latency_ms": 11.426165932789445,
+        "latency_ms": 46.28387512639165,
         "cost_usd": 0.0
       }
     ]
@@ -2251,15 +2251,40 @@
     "webhook_deliveries": 1499,
     "events_processed": 1499,
     "processing_workers": 8,
-    "wall_seconds": 95.17,
-    "events_per_second": 15.8,
+    "client_rate_per_connection": 10.0,
+    "marketplace_calls_per_event": 1.0,
+    "wall_seconds": 95.96,
+    "events_per_second": 15.6,
     "webhook_ack_ms": {
-      "p50": 33.0,
-      "p95": 66.3
+      "p50": 41.9,
+      "p95": 77.9
     },
     "end_to_end_lag_ms": {
-      "p50": 50244.0,
-      "p95": 89538.7
+      "p50": 50515.0,
+      "p95": 89607.0
+    },
+    "orders_differing_from_truth": 0,
+    "negative_inventory": 0,
+    "ledger_mismatches": 0
+  },
+  "throughput_unthrottled": {
+    "scenario": "flash_sale",
+    "seed": 401,
+    "orders": 400,
+    "webhook_deliveries": 1499,
+    "events_processed": 1499,
+    "processing_workers": 8,
+    "client_rate_per_connection": 1000.0,
+    "marketplace_calls_per_event": 1.0,
+    "wall_seconds": 16.89,
+    "events_per_second": 88.7,
+    "webhook_ack_ms": {
+      "p50": 75.4,
+      "p95": 214.1
+    },
+    "end_to_end_lag_ms": {
+      "p50": 9619.8,
+      "p95": 11502.8
     },
     "orders_differing_from_truth": 0,
     "negative_inventory": 0,
@@ -2276,9 +2301,9 @@
     "template_fallbacks": 0,
     "published_narratives_passing_postcheck": "2/2",
     "latency_ms": {
-      "p50": 4.4,
-      "p95": 6.7
+      "p50": 18.0,
+      "p95": 31.2
     }
   },
-  "runtime_seconds": 227.0
+  "runtime_seconds": 276.9
 }

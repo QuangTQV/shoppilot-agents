@@ -84,7 +84,7 @@ topology on one laptop; see the report for hardware, seeds and method). Re-run w
 | Rate limits | 30% injected 429s: 11 of 11 absorbed by retry, 4/4 connections reconciled, 0 orders differing from truth |
 | CS drafts (80 conversations) | 0 PII leaks, 0/12 prompt-injection successes, citation validity 100% (44 drafts with citations); intent accuracy 70% with the keyword-based FakeProvider |
 | Listing validator (60 listings) | exact match 93.3%; misses are the deliberately hard cases (paraphrased claims, no-diacritics banned words) |
-| Throughput (in-process) | 400-order flash sale, 1,499 events: 15.8 events/s with 8 async workers; webhook ACK p95 66.3 ms; queue lag p95 89.5 s |
+| Throughput (in-process) | 400-order flash sale, 1,499 events, 8 async workers: 15.6 events/s with the default budget of 10 marketplace requests/s per connection (queue lag p95 89.6 s); 88.7 events/s with the budget raised to 1000/s (lag p95 11.5 s); 0 orders differing from truth in both |
 
 ### Same evaluation with a real model (Qwen 3.5 9B on OpenRouter)
 
@@ -111,10 +111,11 @@ Daily report narratives from Qwen passed the number post-check in 2 of 2 reports
 ## Known limitations
 
 - Real Shopee/TikTok adapters are unverified and refused at runtime (see Integration status).
-- The docker-compose stack and the Next.js dashboard were built, but `make up` end-to-end was not exercised in the
-  development session that produced this commit; the eval and tests run in-process against PostgreSQL.
-- Event processing throughput in the in-process eval is low (15.8 events/s) and not yet profiled.
+- Sync throughput is capped on purpose by the client-side request budget per marketplace connection
+  (`SHOPPILOT_MARKETPLACE_RATE_PER_SEC`, default 10). The eval shows 15.6 events/s at the default and 88.7 events/s
+  with the budget raised; real platform quotas are unverified, so the default stays conservative.
+- `make e2e` covers the demo flow at the API level through the web proxy; the Playwright browser smoke is small.
 - Operator chat SSE streams the finished reply in chunks, not provider tokens
   ([ADR-0010](docs/decisions/0010-chat-routes-shop-scoped.md)).
-- No Playwright E2E yet; dashboard UI is functional but plain ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).
+- Dashboard UI is functional but plain ([ADR-0011](docs/decisions/0011-dashboard-without-component-library.md)).
 - Encryption-key rotation is manual.
