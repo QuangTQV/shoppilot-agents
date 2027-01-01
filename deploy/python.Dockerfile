@@ -1,5 +1,5 @@
 # One image for api, worker, beat and mock_marketplace (different commands in compose).
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_PROJECT_ENVIRONMENT=/opt/venv PATH="/opt/venv/bin:$PATH" \
     PYTHONPATH=/app/apps/api:/app/apps
 COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
